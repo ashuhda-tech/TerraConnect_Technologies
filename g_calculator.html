@@ -508,11 +508,11 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
             const masterJson = await masterRes.json();
             
-            if (masterJson.status !== "success" || !masterJson.data["TerraConnect_Genetics"]) {
+            if (masterJson.status !== "success" || !masterJson.data["GenomaConnect_Genetics"]) {
                 throw new Error("Genetics API route not found in Master Directory.");
             }
             
-            GENETICS_SCRIPT_URL = safeParseUrl(masterJson.data["TerraConnect_Genetics"]);
+            GENETICS_SCRIPT_URL = safeParseUrl(masterJson.data["GenomaConnect_Genetics"]);
 
             // Step 2: Fetch Genetics Data
             subtitleText.innerText = "Downloading Genetic Sequencing Data...";
