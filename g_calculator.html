@@ -341,16 +341,30 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
 </script>
 
 <!-- ========================================== -->
-<!-- --- MORPHKIT INTEGRATION (ES MODULES) ---- -->
+<!-- --- HARPIA GENETIC ENGINE (MENDELIAN) ---- -->
 <!-- ========================================== -->
-<script type="module">
-    // Dynamically importing MorphKit from NPM via unpkg or esm.sh CDN
-    // Note: The specific import path and API calls depend on MorphKit's exact class structure.
-    // This script models the standard integration logic without needing to install/compress files locally.
-    
-    // Attempting import. If morphkit exports default, use it. Adjust 'https://esm.sh/morphkit' if they use a specific sub-module.
-    import * as MorphKit from 'https://esm.sh/morphkit'; 
+<script>
+    // 1. GENE DATABASE (Starter List - Expand as needed)
+    // Types: "recessive", "inc-dominant" (Incomplete Dominant), "dominant"
+    const geneDatabase = {
+        "Clown": { type: "recessive" },
+        "Piebald": { type: "recessive" },
+        "Axanthic (VPI)": { type: "recessive" },
+        "Albino": { type: "recessive" },
+        "Pastel": { type: "inc-dominant", superName: "Super Pastel" },
+        "Enchi": { type: "inc-dominant", superName: "Super Enchi" },
+        "Yellow Belly": { type: "inc-dominant", superName: "Ivory" },
+        "Mojave": { type: "inc-dominant", superName: "Super Mojave (BEL)" },
+        "Lesser": { type: "inc-dominant", superName: "Super Lesser (BEL)" },
+        "Fire": { type: "inc-dominant", superName: "Black Eyed Leucistic" },
+        "Pinstripe": { type: "dominant" },
+        "Spider": { type: "dominant" }
+    };
 
+    const validGeneNames = Object.keys(geneDatabase);
+
+    // State Arrays for selected traits
+    // Format: { name: "Clown", state: "visual" | "het" }
     let sireTraits = [];
     let damTraits = [];
 
@@ -362,6 +376,76 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
     const resultsContainer = document.getElementById('resultsContainer');
     const resultsList = document.getElementById('resultsList');
 
+    // 2. AUTOCOMPLETE & UI LOGIC
+    function createAutocomplete(inputEl, targetArray, tagsContainerId) {
+        let currentFocus;
+        
+        inputEl.addEventListener("input", function(e) {
+            let a, b, i, val = this.value;
+            closeAllLists();
+            if (!val) { return false; }
+            currentFocus = -1;
+            
+            a = document.createElement("DIV");
+            a.setAttribute("id", this.id + "autocomplete-list");
+            a.setAttribute("class", "autocomplete-items");
+            // Basic styling for the dropdown
+            a.style.position = "absolute";
+            a.style.border = "1px solid var(--card-border)";
+            a.style.borderBottom = "none";
+            a.style.borderTop = "none";
+            a.style.zIndex = "99";
+            a.style.top = "100%";
+            a.style.left = "0";
+            a.style.right = "0";
+            a.style.background = "var(--card-bg)";
+            a.style.backdropFilter = "blur(15px)";
+            
+            this.parentNode.appendChild(a);
+            
+            for (i = 0; i < validGeneNames.length; i++) {
+                if (validGeneNames[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+                    b = document.createElement("DIV");
+                    b.style.padding = "10px";
+                    b.style.cursor = "pointer";
+                    b.style.borderBottom = "1px solid var(--card-border)";
+                    b.style.color = "var(--text-main)";
+                    b.innerHTML = "<strong>" + validGeneNames[i].substr(0, val.length) + "</strong>";
+                    b.innerHTML += validGeneNames[i].substr(val.length);
+                    b.innerHTML += "<input type='hidden' value='" + validGeneNames[i] + "'>";
+                    
+                    b.addEventListener("click", function(e) {
+                        const selectedGene = this.getElementsByTagName("input")[0].value;
+                        addTrait(selectedGene, targetArray, tagsContainerId);
+                        inputEl.value = "";
+                        closeAllLists();
+                    });
+                    a.appendChild(b);
+                }
+            }
+        });
+
+        function closeAllLists(elmnt) {
+            var x = document.getElementsByClassName("autocomplete-items");
+            for (var i = 0; i < x.length; i++) {
+                if (elmnt != x[i] && elmnt != inputEl) {
+                    x[i].parentNode.removeChild(x[i]);
+                }
+            }
+        }
+        document.addEventListener("click", function (e) {
+            closeAllLists(e.target);
+        });
+    }
+
+    function addTrait(geneName, targetArray, containerId) {
+        // Prevent duplicates
+        if (targetArray.some(t => t.name === geneName)) return;
+        
+        targetArray.push({ name: geneName, state: "visual" });
+        updateTags(targetArray, containerId);
+    }
+
     function updateTags(array, containerId) {
         const container = document.getElementById(containerId);
         if (array.length === 0) {
@@ -369,44 +453,50 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
             return;
         }
         
-        container.innerHTML = array.map((trait, index) => `
-            <div class="trait-tag">
-                ${trait} <i class="fas fa-times-circle" style="cursor: pointer;" data-index="${index}" data-type="${containerId}"></i>
-            </div>
-        `).join('');
+        container.innerHTML = array.map((trait, index) => {
+            const geneData = geneDatabase[trait.name];
+            let borderColor = "#d1b38b"; // Default/Inc-Dom (Gold)
+            if (geneData.type === "recessive") borderColor = "#74b9ff"; // Blue
+            if (geneData.type === "dominant") borderColor = "#55efc4"; // Green
 
-        // Attach delete events
-        container.querySelectorAll('i').forEach(icon => {
-            icon.addEventListener('click', (e) => {
-                const idx = e.target.getAttribute('data-index');
-                if(containerId === 'sireTags') {
-                    sireTraits.splice(idx, 1);
-                    updateTags(sireTraits, 'sireTags');
-                } else {
-                    damTraits.splice(idx, 1);
-                    updateTags(damTraits, 'damTags');
-                }
-            });
-        });
-    }
-
-    function setupInput(inputEl, targetArray, targetContainer) {
-        inputEl.addEventListener('keypress', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const val = this.value.trim();
-                if (val && !targetArray.includes(val)) {
-                    targetArray.push(val);
-                    updateTags(targetArray, targetContainer);
-                    this.value = '';
-                }
+            // Show Het toggle only for appropriate gene types
+            let toggleHtml = "";
+            if (geneData.type === "recessive") {
+                toggleHtml = `<span class="het-toggle" style="margin-left:5px; padding:2px 5px; background:rgba(0,0,0,0.4); border-radius:3px; cursor:pointer; font-size:0.65rem;" onclick="toggleHet(${index}, '${containerId}')">${trait.state === 'het' ? 'Het' : 'Visual'}</span>`;
             }
-        });
+
+            return `
+            <div class="trait-tag" style="border-color: ${borderColor};">
+                ${trait.name} ${toggleHtml}
+                <i class="fas fa-times-circle" style="cursor: pointer; margin-left: 5px;" onclick="removeTrait(${index}, '${containerId}')"></i>
+            </div>
+            `;
+        }).join('');
     }
 
-    setupInput(sireInput, sireTraits, 'sireTags');
-    setupInput(damInput, damTraits, 'damTags');
+    // Must be attached to window for inline onclick to work
+    window.removeTrait = function(index, containerId) {
+        if (containerId === 'sireTags') {
+            sireTraits.splice(index, 1);
+            updateTags(sireTraits, 'sireTags');
+        } else {
+            damTraits.splice(index, 1);
+            updateTags(damTraits, 'damTags');
+        }
+    };
 
+    window.toggleHet = function(index, containerId) {
+        const targetArray = containerId === 'sireTags' ? sireTraits : damTraits;
+        targetArray[index].state = targetArray[index].state === 'visual' ? 'het' : 'visual';
+        updateTags(targetArray, containerId);
+    };
+
+    // Initialize Autocomplete
+    createAutocomplete(sireInput, sireTraits, 'sireTags');
+    createAutocomplete(damInput, damTraits, 'damTags');
+
+
+    // 3. GENETIC MATH ENGINE (Punnett Square Logic)
     calcBtn.addEventListener('click', () => {
         if (sireTraits.length === 0 && damTraits.length === 0) {
             alert("Please add at least one genetic trait to calculate.");
@@ -415,15 +505,9 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
 
         calcBtn.innerHTML = '<i class="fas fa-spinner fa-spin" style="margin-right: 8px;"></i> COMPUTING...';
         
-        // Simulating the MorphKit API processing delay and mapping. 
-        // Actual MorphKit logic relies on its exact class structure: 
-        // e.g., const sire = new MorphKit.Animal(sireTraits); const dam = new MorphKit.Animal(damTraits); const clutch = MorphKit.calculate(sire, dam);
-        
         setTimeout(() => {
             try {
-                // Placeholder output generation since real MorphKit usage requires the specific NPM docs
-                // REPLACE THIS BLOCK WITH ACTUAL MORPHKIT METHOD CALLS:
-                const results = simulateGenetics(sireTraits, damTraits); 
+                const results = calculateClutch(sireTraits, damTraits);
                 
                 resultsContainer.style.display = 'block';
                 
@@ -433,32 +517,130 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
                         <div class="prob-bar-container">
                             <div class="prob-bar" style="width: ${res.probability}%"></div>
                         </div>
-                        <div class="morph-prob">${res.probability}%</div>
+                        <div class="morph-prob">${res.probability.toFixed(2)}%</div>
                     </div>
                 `).join('');
                 
-                // Scroll down to results smoothly
                 resultsContainer.scrollIntoView({ behavior: 'smooth', block: 'end' });
             } catch (err) {
-                alert("Error computing genetics. Please check your trait spellings against the MorphKit database.");
+                alert("Error computing genetics. Engine failure.");
                 console.error(err);
             } finally {
                 calcBtn.innerHTML = '<i class="fas fa-dna" style="margin-right: 8px;"></i> Compute Genetic Outcomes';
             }
-        }, 800);
+        }, 600);
     });
 
-    // Mock calculation logic for UI testing (Remove when linking true MorphKit API)
-    function simulateGenetics(sire, dam) {
-        const combined = [...new Set([...sire, ...dam])];
-        if(combined.length === 0) return [{name: 'Normal', probability: 100}];
-        if(combined.length === 1) return [{name: 'Normal', probability: 50}, {name: combined[0], probability: 50}];
-        return [
-            {name: combined.join(' '), probability: 25},
-            {name: sire.join(' ') || 'Normal', probability: 25},
-            {name: dam.join(' ') || 'Normal', probability: 25},
-            {name: 'Normal', probability: 25}
-        ];
+    function getAlleles(traitsArray, allInvolvedGenes) {
+        let alleles = {};
+        allInvolvedGenes.forEach(gene => {
+            const trait = traitsArray.find(t => t.name === gene);
+            if (!trait) {
+                alleles[gene] = [0, 0]; // Normal (Wild Type)
+            } else {
+                const type = geneDatabase[gene].type;
+                if (type === "recessive") {
+                    alleles[gene] = trait.state === "visual" ? [1, 1] : [1, 0];
+                } else {
+                    // Assuming visual inputs for Inc-Dom/Dom represent the heterozygous visual form
+                    // (To fully support "Super" inputs, the database would map "Super Pastel" to [1,1])
+                    alleles[gene] = trait.state === "visual" ? [1, 0] : [0, 0]; 
+                }
+            }
+        });
+        return alleles;
+    }
+
+    function calculateClutch(sire, dam) {
+        const allInvolvedGenes = [...new Set([...sire.map(t => t.name), ...dam.map(t => t.name)])];
+        
+        const sireAlleles = getAlleles(sire, allInvolvedGenes);
+        const damAlleles = getAlleles(dam, allInvolvedGenes);
+
+        // Generate Punnett Square possibilities for each gene
+        let geneOutcomes = {};
+        allInvolvedGenes.forEach(gene => {
+            const s = sireAlleles[gene];
+            const d = damAlleles[gene];
+            geneOutcomes[gene] = [
+                s[0] + d[0],
+                s[0] + d[1],
+                s[1] + d[0],
+                s[1] + d[1]
+            ];
+        });
+
+        // Combine probabilities across all genes
+        let combinations = [{ score: {}, count: 1 }];
+
+        allInvolvedGenes.forEach(gene => {
+            let nextCombos = [];
+            combinations.forEach(combo => {
+                geneOutcomes[gene].forEach(alleleSum => {
+                    let newCombo = JSON.parse(JSON.stringify(combo));
+                    newCombo.score[gene] = alleleSum;
+                    
+                    // Check if this exact combo already exists in nextCombos
+                    let existing = nextCombos.find(c => JSON.stringify(c.score) === JSON.stringify(newCombo.score));
+                    if (existing) {
+                        existing.count++;
+                    } else {
+                        newCombo.count = 1;
+                        nextCombos.push(newCombo);
+                    }
+                });
+            });
+            combinations = nextCombos;
+        });
+
+        const totalPossibilities = Math.pow(4, allInvolvedGenes.length);
+
+        // Translate allele sums back to visual names
+        let finalResults = combinations.map(combo => {
+            let visualNames = [];
+            let hetNames = [];
+
+            for (const [gene, alleleSum] of Object.entries(combo.score)) {
+                const type = geneDatabase[gene].type;
+                if (type === "recessive") {
+                    if (alleleSum === 2) visualNames.push(gene);
+                    if (alleleSum === 1) hetNames.push(`Het ${gene}`);
+                } else if (type === "inc-dominant") {
+                    if (alleleSum === 2) visualNames.push(geneDatabase[gene].superName || `Super ${gene}`);
+                    if (alleleSum === 1) visualNames.push(gene);
+                } else if (type === "dominant") {
+                    if (alleleSum > 0) visualNames.push(gene);
+                }
+            }
+
+            let fullName = visualNames.length > 0 ? visualNames.join(" ") : "Normal";
+            if (hetNames.length > 0) {
+                fullName += ` (${hetNames.join(", ")})`;
+            }
+
+            return {
+                name: fullName,
+                probability: (combo.count / totalPossibilities) * 100
+            };
+        });
+
+        // Aggregate matching visual outcomes
+        let aggregated = {};
+        finalResults.forEach(res => {
+            if (aggregated[res.name]) {
+                aggregated[res.name] += res.probability;
+            } else {
+                aggregated[res.name] = res.probability;
+            }
+        });
+
+        // Convert back to array and sort descending
+        let sortedOutput = Object.keys(aggregated).map(name => ({
+            name: name,
+            probability: aggregated[name]
+        })).sort((a, b) => b.probability - a.probability);
+
+        return sortedOutput;
     }
 </script>
 </body>
