@@ -324,7 +324,7 @@
     <!-- LEFT: GenomaConnect Brand -->
     <div class="tc-brand-col">
         <a href="https://aiterraconnect.com.br/g_calculator.html" class="tc-brand-emblem" style="text-decoration: none;">
-            <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/COVER_IMAGE_RUD%C3%81.png" alt="GenomaConnect Emblem" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/RUDA_LOGO_NO_BKGRD.png" alt="GenomaConnect Emblem" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <i class="fas fa-dna" style="font-size: 5rem; color: var(--accent-light); display: none;"></i>
         </a>
         <h2>GENOMACONNECT</h2>
@@ -343,8 +343,7 @@
             </div>
             <a href="https://aiterraconnect.com.br/g_calculator.html" class="tc-card">
                 <div class="tc-card-img">
-                    <!-- PASTE YOUR GITHUB IMAGE PATH FOR GENOMACONNECT BELOW -->
-                    <img src="" alt="GenomaConnect Genetics Calculator" onerror="this.style.display='none';">
+                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/GENE.jpg" alt="FarmConnect Architecture" onerror="this.style.display='none';">
                 </div>
                 <div class="tc-card-content">
                     <h3>GenomaConnect | Genetics Calculator</h3>
@@ -363,7 +362,7 @@
     <!-- LEFT: FarmConnect Brand -->
     <div class="tc-brand-col">
         <div class="tc-brand-emblem">
-            <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/COVER_IMAGE_SUME.png" alt="FarmConnect Emblem" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+            <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/SUME_LOGO_NO_BKGRD.png" alt="FarmConnect Emblem" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
             <i class="fas fa-seedling" style="font-size: 5rem; color: var(--accent-light); display: none;"></i>
         </div>
         <h2>FARMCONNECT</h2>
@@ -382,7 +381,7 @@
             </div>
             <div class="tc-card">
                 <div class="tc-card-img">
-                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/COVER_IMAGE_SUME.png" alt="FarmConnect Architecture" onerror="this.style.display='none';">
+                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/PLANTATION.jpg" alt="FarmConnect Architecture" onerror="this.style.display='none';">
                 </div>
                 <div class="tc-card-content">
                     <h3>FarmConnect | Sustainable Cultivation</h3>
@@ -458,9 +457,9 @@
 <script>
     // 1. VIDEO SPEED
     const bgVideo = document.getElementById('bg-video');
-    if(bgVideo) bgVideo.playbackRate = 0.5;
+    if (bgVideo) bgVideo.playbackRate = 0.5;
 
-// 2. CUSTOM CURSOR
+    // 2. CUSTOM CURSOR (Registered immediately so it never gets stuck at 0,0)
     const cursorDot = document.querySelector('.cursor-dot');
     const cursorOutline = document.querySelector('.cursor-outline');
 
@@ -468,25 +467,39 @@
         window.addEventListener('mousemove', function(e) {
             const posX = e.clientX;
             const posY = e.clientY;
+
             cursorDot.style.left = `${posX}px`;
             cursorDot.style.top = `${posY}px`;
-            cursorOutline.animate({
-                left: `${posX}px`,
-                top: `${posY}px`
-            }, { duration: 500, fill: "forwards" });
-        });
 
-        const clickables = document.querySelectorAll('a, button, .tc-card, .tc-brand-emblem, .menu-toggle, .close-btn, .panel-link, .lang-btn');
-        clickables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)';
-                cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)';
+            cursorOutline.animate([
+                { left: cursorOutline.style.left || `${posX}px`, top: cursorOutline.style.top || `${posY}px` },
+                { left: `${posX}px`, top: `${posY}px` }
+            ], {
+                duration: 250,
+                fill: "forwards"
             });
-            el.addEventListener('mouseleave', () => {
-                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
-                cursorOutline.style.backgroundColor = 'transparent';
+            cursorOutline.style.left = `${posX}px`;
+            cursorOutline.style.top = `${posY}px`;
+        }, { passive: true });
+
+        function bindCursorHover() {
+            const clickables = document.querySelectorAll('a, button, .tc-card, .tc-brand-emblem, .menu-toggle, .close-btn, .panel-link, .lang-btn');
+            clickables.forEach(el => {
+                if (el.dataset.cursorBound) return;
+                el.dataset.cursorBound = "1";
+                el.addEventListener('mouseenter', () => {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)';
+                    cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)';
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
+                    cursorOutline.style.backgroundColor = 'transparent';
+                });
             });
-        });
+        }
+
+        bindCursorHover();
+        document.addEventListener('DOMContentLoaded', bindCursorHover);
     }
 
     // 3. SIDE NAVIGATION PANEL LOGIC
@@ -506,175 +519,138 @@
         panelOverlay.classList.remove('active');
     }
 
-    menuToggle.addEventListener('click', openPanel);
-    closePanelBtn.addEventListener('click', closePanel);
-    panelOverlay.addEventListener('click', closePanel);
-    
-    panelLinks.forEach(link => {
-        link.addEventListener('click', closePanel);
-    });
+    if (menuToggle && closePanelBtn && panelOverlay) {
+        menuToggle.addEventListener('click', openPanel);
+        closePanelBtn.addEventListener('click', closePanel);
+        panelOverlay.addEventListener('click', closePanel);
 
-    // 4. AUTOMATED TRANSLATION ENGINE (USING GOOGLE)
-// ==========================================
-// --- TRANSLATION ENGINE & AUTO-IP LOGIC ---
-// ==========================================
-
-// 1. Inicializa o Google Translate (Obrigatório)
-function googleTranslateElementInit() {
-    new google.translate.TranslateElement({
-        pageLanguage: 'en',
-        includedLanguages: 'en,pt,es,it,sv', 
-        autoDisplay: false
-    }, 'google_translate_element');
-}
-
-// 2. Lógica Mestra de Detecção e Persistência
-document.addEventListener('DOMContentLoaded', async () => {
-    const langButtons = document.querySelectorAll('.lang-btn');
-    
-    // Mapeamento de País (ISO 3166-1) para Idioma Suportado
-    // Você pode adicionar mais países do mundo hispânico ou lusófono aqui se desejar
-    const countryToLang = {
-        'BR': 'pt', 'PT': 'pt', 'AO': 'pt', 'MZ': 'pt', // Países de língua portuguesa
-        'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es', // Países de língua espanhola
-        'IT': 'it', // Itália
-        'SE': 'sv'  // Suécia
-    };
-
-    // Lê a memória do navegador para ver se o usuário JÁ escolheu um idioma antes
-    let savedLang = localStorage.getItem('harpia_lang');
-
-    // Se NÃO houver idioma salvo (Primeira visita ao site)
-    if (!savedLang) {
-        try {
-            // API gratuita e rápida para detectar o país pelo IP do visitante
-            const response = await fetch('https://get.geojs.io/v1/ip/country.json');
-            const data = await response.json();
-            
-            // Verifica se o país do IP está no nosso mapeamento. Se não estiver, o padrão é Inglês ('en')
-            savedLang = countryToLang[data.country] || 'en';
-            
-            // Salva a detecção no navegador para que a navegação nas próximas páginas seja instantânea
-            localStorage.setItem('harpia_lang', savedLang);
-            console.log(`[Auto-Translation] IP localizado em ${data.country}. Idioma setado para: ${savedLang}`);
-        } catch (error) {
-            console.warn("Erro ao detectar IP. Adotando Inglês como segurança.", error);
-            savedLang = 'en';
-            localStorage.setItem('harpia_lang', savedLang);
-        }
+        panelLinks.forEach(link => {
+            link.addEventListener('click', closePanel);
+        });
     }
 
-    // Aplica o idioma (seja o recém detectado por IP ou o que já estava salvo)
-    applyLanguage(savedLang);
-
-    // Função centralizada para injetar o idioma no Google Translate e atualizar o Menu
-    function applyLanguage(langCode) {
-        // Atualiza a barra de botões visualmente (marca o botão ativo)
-        langButtons.forEach(b => b.classList.remove('active'));
-        const activeBtn = document.querySelector(`.lang-btn[data-lang="${langCode}"]`);
-        if (activeBtn) activeBtn.classList.add('active');
-
-        // Tratamento especial de redirecionamento para Nhanderu
-        if (langCode === 'nh') {
-            if(!window.location.href.includes('index_nh.html')){
-                window.location.href = 'index_nh.html';
-            }
-            return;
-        }
-
-        // Aguarda até que o widget oculto do Google Translate seja renderizado na página
-        const checkGTranslate = setInterval(() => {
-            const selectField = document.querySelector('select.goog-te-combo');
-            if (selectField) {
-                clearInterval(checkGTranslate); // Para de procurar
-                
-                if (langCode === 'en') {
-                    // Reseta para o HTML original em Inglês
-                    selectField.value = ''; 
-                    selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-                    
-                    // Limpa os cookies nativos do Google para não forçar a barra superior
-                    const domain = window.location.hostname;
-                    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
-                } else {
-                    // Força a seleção do idioma e aciona o evento de troca
-                    selectField.value = langCode;
-                    selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-                }
-            }
-        }, 300); // Tenta encontrar o menu do Google a cada 300 milissegundos
+    // 4. TRANSLATION ENGINE & AUTO-IP LOGIC
+    function googleTranslateElementInit() {
+        new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: 'en,pt,es,it,sv',
+            autoDisplay: false
+        }, 'google_translate_element');
     }
 
-// 3. Listener para quando o usuário clicar manualmente na barra de idiomas
-    langButtons.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.preventDefault();
-            
-            // Remove a classe ativa de todos e coloca no clicado
+    document.addEventListener('DOMContentLoaded', async () => {
+        const langButtons = document.querySelectorAll('.lang-btn');
+
+        const countryToLang = {
+            'BR': 'pt', 'PT': 'pt', 'AO': 'pt', 'MZ': 'pt',
+            'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es',
+            'IT': 'it', 'SE': 'sv'
+        };
+
+        let savedLang = localStorage.getItem('harpia_lang');
+
+        if (!savedLang) {
+            try {
+                const response = await fetch('https://get.geojs.io/v1/ip/country.json');
+                const data = await response.json();
+                savedLang = countryToLang[data.country] || 'en';
+                localStorage.setItem('harpia_lang', savedLang);
+            } catch (error) {
+                savedLang = 'en';
+                localStorage.setItem('harpia_lang', savedLang);
+            }
+        }
+
+        applyLanguage(savedLang);
+
+        function applyLanguage(langCode) {
             langButtons.forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
+            const activeBtn = document.querySelector(`.lang-btn[data-lang="${langCode}"]`);
+            if (activeBtn) activeBtn.classList.add('active');
 
-            const langCode = btn.getAttribute('data-lang');
-            
-            // Tratamento especial para o idioma Nhanderu (Redirecionamento)
             if (langCode === 'nh') {
-                if(!window.location.href.includes('index_nh.html')){
+                if (!window.location.href.includes('index_nh.html')) {
                     window.location.href = 'index_nh.html';
                 }
                 return;
             }
 
-            // Sobrescreve a memória com a nova escolha (se você estiver usando a lógica de persistência)
-            localStorage.setItem('harpia_lang', langCode);
-            
-            // LÓGICA DE REVERSÃO PARA INGLÊS (ORIGINAL)
-            if (langCode === 'en') {
-                const domain = window.location.hostname;
-                // Extermina todos os cookies do Google Translate (raiz e subdomínios)
-                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
-                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
-                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${domain}; path=/;`;
-                
-                // Recarrega a página instantaneamente para trazer o HTML puro
-                window.location.reload();
-                return; 
-            }
+            const checkGTranslate = setInterval(() => {
+                const selectField = document.querySelector('select.goog-te-combo');
+                if (selectField) {
+                    clearInterval(checkGTranslate);
 
-            // Para os demais idiomas (pt, es, it, sv), aciona a troca no select oculto
-            const selectField = document.querySelector('select.goog-te-combo');
-            if (selectField) {
-                selectField.value = langCode;
-                selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
-            }
-        });
-    });
-
-    // 6. GITHUB VERSION CONTROL
-    async function fetchGitHubVersion() {
-        const flagElement = document.getElementById('gh-version-flag');
-        if (!flagElement) return;
-        
-        const repoUrl = 'https://api.github.com/repos/ashuhda-tech/WorldConnect_Technologies/commits?per_page=1';
-        try {
-            const response = await fetch(repoUrl);
-            if (response.ok) {
-                const data = await response.json();
-                const latestCommit = data[0];
-                const shortSha = latestCommit.sha.substring(0, 7);
-                const commitDate = new Date(latestCommit.commit.author.date);
-                const formattedDate = `${String(commitDate.getDate()).padStart(2, '0')}/${String(commitDate.getMonth() + 1).padStart(2, '0')}/${commitDate.getFullYear()}`;
-                flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Build ${shortSha} (${formattedDate})`;
-            } else {
-                flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Live Build`;
-            }
-        } catch (error) {
-            flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Local Build`;
+                    if (langCode === 'en') {
+                        selectField.value = '';
+                        selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                        const domain = window.location.hostname;
+                        document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                        document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
+                    } else {
+                        selectField.value = langCode;
+                        selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                    }
+                }
+            }, 300);
         }
-    }
-    document.addEventListener('DOMContentLoaded', fetchGitHubVersion);
-</script>
 
+        langButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                langButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                const langCode = btn.getAttribute('data-lang');
+
+                if (langCode === 'nh') {
+                    if (!window.location.href.includes('index_nh.html')) {
+                        window.location.href = 'index_nh.html';
+                    }
+                    return;
+                }
+
+                localStorage.setItem('harpia_lang', langCode);
+
+                if (langCode === 'en') {
+                    const domain = window.location.hostname;
+                    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
+                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${domain}; path=/;`;
+                    window.location.reload();
+                    return;
+                }
+
+                const selectField = document.querySelector('select.goog-te-combo');
+                if (selectField) {
+                    selectField.value = langCode;
+                    selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                }
+            });
+        });
+
+        // 5. GITHUB VERSION CONTROL
+        const flagElement = document.getElementById('gh-version-flag');
+        if (flagElement) {
+            const repoUrl = 'https://api.github.com/repos/ashuhda-tech/WorldConnect_Technologies/commits?per_page=1';
+            try {
+                const response = await fetch(repoUrl);
+                if (response.ok) {
+                    const data = await response.json();
+                    const latestCommit = data[0];
+                    const shortSha = latestCommit.sha.substring(0, 7);
+                    const commitDate = new Date(latestCommit.commit.author.date);
+                    const formattedDate = `${String(commitDate.getDate()).padStart(2, '0')}/${String(commitDate.getMonth() + 1).padStart(2, '0')}/${commitDate.getFullYear()}`;
+                    flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Build ${shortSha} (${formattedDate})`;
+                } else {
+                    flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Live Build`;
+                }
+            } catch (error) {
+                flagElement.innerHTML = `<i class="fas fa-code-branch"></i> Local Build`;
+            }
+        }
+    });
+</script>
+    
 <div id="gh-version-flag" class="app-version-flag">
         <i class="fas fa-spinner fa-spin"></i> Fetching Build...
     </div>
