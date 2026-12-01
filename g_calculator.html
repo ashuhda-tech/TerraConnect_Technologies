@@ -563,9 +563,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         validGeneNames = Object.keys(geneDatabase).sort();
 
-        // Reset Inputs & Enable
-        sireTraits = [];
-        damTraits = [];
+        // Reset Inputs & Enable (Clearing length preserves the memory reference for autocomplete)
+        sireTraits.length = 0;
+        damTraits.length = 0;
         updateTags(sireTraits, 'sireTags');
         updateTags(damTraits, 'damTags');
         
