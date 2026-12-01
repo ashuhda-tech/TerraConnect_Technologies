@@ -15,7 +15,6 @@
     <title>GenomaConnect | Genetic Calculator</title>
     
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARPIA_LOGO_NO_BKGRD.png">
-
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
@@ -33,6 +32,11 @@
             --border-radius: 4px; 
             --font-standard: 'Inter', sans-serif;
             --font-title: 'A760-Roman-Smc', serif;
+            
+            /* Genetic Color Coding */
+            --color-recessive: #74b9ff;
+            --color-incdom: #d1b38b;
+            --color-dominant: #55efc4;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; cursor: none; }
@@ -40,8 +44,8 @@
         body { background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-standard); overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
         
         /* ----- CUSTOM CURSOR ----- */
-        .cursor-dot { width: 5px; height: 5px; background-color: var(--accent-light); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9999; pointer-events: none; }
-        .cursor-outline { width: 30px; height: 30px; border: 1px solid var(--accent-dark); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 9998; pointer-events: none; transition: transform 0.2s ease-out, background-color 0.2s ease-out; }
+        .cursor-dot { width: 5px; height: 5px; background-color: var(--accent-light); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999999; pointer-events: none; will-change: transform, left, top; }
+        .cursor-outline { width: 30px; height: 30px; border: 1px solid var(--accent-dark); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999998; pointer-events: none; transition: transform 0.2s ease-out, background-color 0.2s ease-out; will-change: transform, left, top;}
 
         /* ----- BACKGROUND VIDEO ----- */
         .video-bg-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; overflow: hidden; }
@@ -82,34 +86,52 @@
         .section-title { font-family: var(--font-title); font-size: 2rem; color: var(--accent-light); margin-bottom: 10px; text-align: center; text-transform: uppercase; letter-spacing: 2px; font-weight: normal;}
         .section-subtitle { text-align: center; color: var(--text-muted); margin-bottom: 40px; font-size: 0.95rem; line-height: 1.6; font-weight: 300;}
 
+        /* Legend */
+        .gene-legend { display: flex; justify-content: center; gap: 20px; margin-bottom: 25px; flex-wrap: wrap;}
+        .legend-item { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; display: flex; align-items: center; gap: 6px; }
+        .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
         .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
         
         .input-card { background: rgba(10, 12, 16, 0.4); border: 1px solid rgba(255, 255, 255, 0.05); backdrop-filter: blur(15px); padding: 40px; border-radius: var(--border-radius); box-shadow: 0 15px 35px rgba(0,0,0,0.5); }
+        .input-card.species-selector { grid-column: 1 / -1; padding: 25px 40px; text-align: center;}
         .input-card h3 { color: var(--accent-dark); font-family: var(--font-title); font-size: 1.2rem; margin-bottom: 20px; text-align: center; font-weight: normal; letter-spacing: 2px; text-transform: uppercase;}
         
-        .form-group { margin-bottom: 20px; }
+        .form-group { margin-bottom: 20px; position: relative;}
         .form-group label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
         
         .form-control { width: 100%; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(209, 179, 139, 0.15); color: var(--text-main); font-family: var(--font-standard); font-size: 0.9rem; padding: 12px; border-radius: var(--border-radius); transition: all 0.3s ease; outline: none; }
         .form-control:focus { background: rgba(255, 255, 255, 0.07); border-color: var(--accent-dark); box-shadow: 0 0 10px rgba(209, 179, 139, 0.1); }
-        
-        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; min-height: 40px; padding: 10px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(209, 179, 139, 0.2); border-radius: var(--border-radius); }
-        .trait-tag { background: rgba(209, 179, 139, 0.15); border: 1px solid var(--accent-dark); color: var(--accent-light); padding: 4px 10px; font-size: 0.75rem; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-weight: 500;}
-        .trait-tag i { color: #e57373; transition: 0.2s; }
-        .trait-tag i:hover { color: #ff5f5f; transform: scale(1.2); }
+        select.form-control { appearance: none; -webkit-appearance: none; cursor: pointer; text-align: center;}  
+        .select-wrapper { position: relative; } 
+        .select-wrapper::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: 15px; top: 50%; transform: translateY(-50%); color: var(--accent-dark); pointer-events: none; }  
 
-        .btn-action { width: 100%; background-color: var(--accent-dark); color: var(--bg-color); font-family: var(--font-standard); font-weight: 600; font-size: 0.95rem; letter-spacing: 2px; text-transform: uppercase; padding: 20px; border: none; border-radius: var(--border-radius); transition: all 0.3s ease; margin-top: 15px;}
-        .btn-action:hover { background-color: var(--accent-light); box-shadow: 0 0 20px rgba(209, 179, 139, 0.4); }
+        
+        /* Autocomplete Styles */
+        .autocomplete-items { position: absolute; border: 1px solid var(--card-border); border-bottom: none; border-top: none; z-index: 99; top: 100%; left: 0; right: 0; background: rgba(10, 12, 16, 0.95); backdrop-filter: blur(15px); border-radius: 0 0 var(--border-radius) var(--border-radius); max-height: 200px; overflow-y: auto; box-shadow: 0 10px 20px rgba(0,0,0,0.5);}
+        .autocomplete-items div { padding: 12px 15px; cursor: pointer; border-bottom: 1px solid rgba(255,255,255,0.05); color: var(--text-main); font-size: 0.85rem; transition: 0.2s;}
+        .autocomplete-items div:hover { background-color: rgba(209, 179, 139, 0.1); color: var(--accent-light);}
+
+        .tag-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; min-height: 40px; padding: 10px; background: rgba(0,0,0,0.3); border: 1px dashed rgba(209, 179, 139, 0.2); border-radius: var(--border-radius); }
+        .trait-tag { background: rgba(10, 12, 16, 0.6); border: 1px solid var(--accent-dark); border-left: 4px solid var(--accent-dark); color: var(--text-main); padding: 4px 10px; font-size: 0.8rem; border-radius: 4px; display: flex; align-items: center; gap: 8px; font-weight: 500;}
+        .trait-tag i { color: rgba(255, 255, 255, 0.3); transition: 0.2s; font-size: 0.9rem;}
+        .trait-tag i:hover { color: #ff5f5f; transform: scale(1.2); }
+        .state-toggle { margin-left: 5px; padding: 2px 6px; background: rgba(255,255,255,0.1); border-radius: 3px; font-size: 0.65rem; font-weight: 600; letter-spacing: 0.5px; transition: 0.2s; text-transform: uppercase; user-select: none; cursor: pointer;}
+        .state-toggle:hover { background: rgba(255,255,255,0.2); color: var(--accent-light); }
+
+        .btn-action { width: 100%; background-color: var(--accent-dark); color: var(--bg-color); font-family: var(--font-standard); font-weight: 600; font-size: 0.95rem; letter-spacing: 2px; text-transform: uppercase; padding: 20px; border: none; border-radius: var(--border-radius); transition: all 0.3s ease; margin-top: 15px; cursor: pointer;}
+        .btn-action:disabled { background-color: #333; color: #666; cursor: not-allowed; box-shadow: none; }
+        .btn-action:not(:disabled):hover { background-color: var(--accent-light); box-shadow: 0 0 20px rgba(209, 179, 139, 0.4); }
 
         /* Results Area */
-        .results-card { background: rgba(10, 12, 16, 0.6); border: 1px solid var(--accent-dark); backdrop-filter: blur(15px); padding: 40px; border-radius: var(--border-radius); display: none; margin-top: 30px; animation: fadeIn 0.5s ease-in-out; }
+        .results-card { background: rgba(10, 12, 16, 0.6); border: 1px solid var(--card-border); backdrop-filter: blur(15px); padding: 40px; border-radius: var(--border-radius); display: none; margin-top: 30px; animation: fadeIn 0.5s ease-in-out; }
         .results-card h3 { color: var(--accent-light); font-family: var(--font-title); font-size: 1.5rem; margin-bottom: 25px; text-align: center; font-weight: normal; letter-spacing: 2px;}
         
         .result-row { display: flex; justify-content: space-between; align-items: center; padding: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); }
         .result-row:last-child { border-bottom: none; }
         .prob-bar-container { flex-grow: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; margin: 0 20px; overflow: hidden; }
         .prob-bar { height: 100%; background: var(--accent-dark); border-radius: 3px; }
-        .morph-name { font-weight: 500; font-size: 0.9rem; width: 35%; color: var(--text-main); }
+        .morph-name { font-weight: 500; font-size: 0.9rem; width: 45%; color: var(--text-main); }
         .morph-prob { font-weight: 700; font-family: var(--font-title); font-size: 1.1rem; color: var(--accent-light); width: 15%; text-align: right; }
         
         @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
@@ -129,7 +151,7 @@
         
         .language-selector { display: flex; align-items: center; gap: 6px; margin-top: 5px; flex-wrap: wrap;}
         .language-selector span { color: var(--text-muted); margin-right: 5px; }
-        .language-selector button { background: none; border: none; color: var(--text-muted); font-size: 0.75rem; letter-spacing: 1.5px; font-weight: 500; text-transform: uppercase; transition: color 0.3s; }
+        .language-selector button { background: none; border: none; color: var(--text-muted); font-size: 0.75rem; letter-spacing: 1.5px; font-weight: 500; text-transform: uppercase; transition: color 0.3s; cursor: pointer;}
         .language-selector button:hover { color: var(--accent-dark); }
         .language-selector button.active { color: var(--text-main); font-weight: bold; }
 
@@ -145,6 +167,9 @@
             .footer-links-grid { grid-template-columns: 1fr; } 
             .side-panel { width: 85%; right: -100%; }
             .cursor-dot, .cursor-outline { display: none; } * { cursor: auto; } 
+            .morph-name { width: 60%; }
+            .prob-bar-container { display: none; }
+            .morph-prob { width: 40%; }
         }
 
         /* ----- GOOGLE TRANSLATE HIDING ----- */
@@ -202,15 +227,30 @@
 <div class="calculator-container">
     <div class="container-wrapper">
         <h2 class="section-title">GenomaConnect Calculator</h2>
-        <p class="section-subtitle">Powered by the open-source MorphKit Engine. Input parental genetics to calculate offspring morph probabilities.</p>
+        <p class="section-subtitle" id="subtitleText">Establishing Secure Connection to Genetic Database...</p>
         
+        <div class="gene-legend">
+            <span class="legend-item"><div class="legend-dot" style="background: var(--color-recessive);"></div> Recessive</span>
+            <span class="legend-item"><div class="legend-dot" style="background: var(--color-incdom);"></div> Inc-Dominant</span>
+            <span class="legend-item"><div class="legend-dot" style="background: var(--color-dominant);"></div> Dominant</span>
+        </div>
+
         <div class="calc-grid">
+            <!-- SPECIES SELECTOR -->
+            <div class="input-card species-selector">
+                <div class="form-group select-wrapper" style="margin-bottom: 0;">
+                    <select id="speciesSelector" class="form-control" onchange="changeSpecies(this.value)" disabled>
+                        <option value="" disabled selected>Loading species from database...</option>
+                    </select>
+                </div>
+            </div>
+
             <!-- SIRE (MALE) INPUT -->
             <div class="input-card">
                 <h3><i class="fas fa-mars" style="margin-right: 8px;"></i> Sire Traits</h3>
                 <div class="form-group">
-                    <label>Add Genetic Trait (e.g. Pastel, Enchi)</label>
-                    <input type="text" id="sireInput" class="form-control" placeholder="Type trait and press Enter...">
+                    <label>Add Genetic Trait</label>
+                    <input type="text" id="sireInput" class="form-control" placeholder="Search trait (e.g. Clown, Pastel)..." autocomplete="off" disabled>
                 </div>
                 <div class="tag-container" id="sireTags">
                     <span style="color: rgba(255,255,255,0.2); font-size: 0.8rem; line-height: 20px;">No traits added yet.</span>
@@ -221,8 +261,8 @@
             <div class="input-card">
                 <h3><i class="fas fa-venus" style="margin-right: 8px;"></i> Dam Traits</h3>
                 <div class="form-group">
-                    <label>Add Genetic Trait (e.g. Spider, Yellow Belly)</label>
-                    <input type="text" id="damInput" class="form-control" placeholder="Type trait and press Enter...">
+                    <label>Add Genetic Trait</label>
+                    <input type="text" id="damInput" class="form-control" placeholder="Search trait (e.g. Clown, Pastel)..." autocomplete="off" disabled>
                 </div>
                 <div class="tag-container" id="damTags">
                     <span style="color: rgba(255,255,255,0.2); font-size: 0.8rem; line-height: 20px;">No traits added yet.</span>
@@ -230,7 +270,7 @@
             </div>
         </div>
 
-        <button class="btn-action" id="calculateBtn"><i class="fas fa-dna" style="margin-right: 8px;"></i> Compute Genetic Outcomes</button>
+        <button class="btn-action" id="calculateBtn" disabled><i class="fas fa-dna" style="margin-right: 8px;"></i> Compute Genetic Outcomes</button>
 
         <!-- RESULTS DISPLAY -->
         <div class="results-card" id="resultsContainer">
@@ -313,21 +353,27 @@ if (cursorDot && cursorOutline) {
     window.addEventListener('mousemove', function(e) {
         cursorDot.style.left = `${e.clientX}px`;
         cursorDot.style.top = `${e.clientY}px`;
-        cursorOutline.animate({ left: `${e.clientX}px`, top: `${e.clientY}px` }, { duration: 400, fill: "forwards" });
+        cursorOutline.animate([{ left: cursorOutline.style.left || `${e.clientX}px`, top: cursorOutline.style.top || `${e.clientY}px` }, { left: `${e.clientX}px`, top: `${e.clientY}px` }], { duration: 250, fill: "forwards" });
     });
 
-    document.querySelectorAll('a, button, input, select, textarea, .menu-toggle, .close-btn, .panel-link').forEach(el => {
-        el.addEventListener('mouseenter', () => { 
-            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)'; 
-            cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)'; 
-            cursorOutline.style.borderColor = '#d1b38b';
+    // We will re-bind this function dynamically later when autocomplete items are added
+    window.bindCursorHover = function() {
+        document.querySelectorAll('a, button, input, select, textarea, .menu-toggle, .close-btn, .panel-link, .state-toggle').forEach(el => {
+            if (el.dataset.cursorBound) return;
+            el.dataset.cursorBound = "1";
+            el.addEventListener('mouseenter', () => { 
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)'; 
+                cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)'; 
+                cursorOutline.style.borderColor = '#d1b38b';
+            });
+            el.addEventListener('mouseleave', () => { 
+                cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)'; 
+                cursorOutline.style.backgroundColor = 'transparent'; 
+                cursorOutline.style.borderColor = 'var(--accent-dark)';
+            });
         });
-        el.addEventListener('mouseleave', () => { 
-            cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)'; 
-            cursorOutline.style.backgroundColor = 'transparent'; 
-            cursorOutline.style.borderColor = 'var(--accent-dark)';
-        });
-    });
+    }
+    bindCursorHover();
 }
 
 // Side Nav
@@ -336,45 +382,207 @@ const closePanel = () => { document.getElementById('sideNav').classList.remove('
 document.getElementById('closePanelBtn').addEventListener('click', closePanel);
 document.getElementById('panelOverlay').addEventListener('click', closePanel);
 
-// Translation Setup (Minified Boilerplate)
+// Translation Setup
 function googleTranslateElementInit() { new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: 'en,pt,es,it,sv', autoDisplay: false }, 'google_translate_element'); }
+
+// Persist Language
+document.addEventListener('DOMContentLoaded', async () => {
+    const langButtons = document.querySelectorAll('.lang-btn');
+    const countryToLang = { 'BR': 'pt', 'PT': 'pt', 'AO': 'pt', 'MZ': 'pt', 'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es', 'IT': 'it', 'SE': 'sv' };
+    let savedLang = localStorage.getItem('harpia_lang');
+
+    if (!savedLang) {
+        try {
+            const response = await fetch('https://get.geojs.io/v1/ip/country.json');
+            const data = await response.json();
+            savedLang = countryToLang[data.country] || 'en';
+            localStorage.setItem('harpia_lang', savedLang);
+        } catch (error) {
+            savedLang = 'en';
+            localStorage.setItem('harpia_lang', savedLang);
+        }
+    }
+
+    applyLanguage(savedLang);
+
+    function applyLanguage(langCode) {
+        langButtons.forEach(b => b.classList.remove('active'));
+        const activeBtn = document.querySelector(`.lang-btn[data-lang="${langCode}"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+
+        if (langCode === 'nh') {
+            if(!window.location.href.includes('index_nh.html')){ window.location.href = 'index_nh.html'; }
+            return;
+        }
+
+        const checkGTranslate = setInterval(() => {
+            const selectField = document.querySelector('select.goog-te-combo');
+            if (selectField) {
+                clearInterval(checkGTranslate);
+                if (langCode === 'en') {
+                    selectField.value = ''; 
+                    selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                    const domain = window.location.hostname;
+                    document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                    document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
+                } else {
+                    selectField.value = langCode;
+                    selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+                }
+            }
+        }, 300);
+    }
+
+    langButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            langButtons.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const langCode = btn.getAttribute('data-lang');
+            
+            if (langCode === 'nh') {
+                if(!window.location.href.includes('index_nh.html')){ window.location.href = 'index_nh.html'; }
+                return;
+            }
+
+            localStorage.setItem('harpia_lang', langCode);
+            if (langCode === 'en') {
+                const domain = window.location.hostname;
+                document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
+                document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${domain}; path=/;`;
+                window.location.reload();
+                return; 
+            }
+            const selectField = document.querySelector('select.goog-te-combo');
+            if (selectField) {
+                selectField.value = langCode;
+                selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
+            }
+        });
+    });
+});
 </script>
 
 <!-- ========================================== -->
 <!-- --- HARPIA GENETIC ENGINE (MENDELIAN) ---- -->
 <!-- ========================================== -->
 <script>
-    // 1. GENE DATABASE (Starter List - Expand as needed)
-    // Types: "recessive", "inc-dominant" (Incomplete Dominant), "dominant"
-    const geneDatabase = {
-        "Clown": { type: "recessive" },
-        "Piebald": { type: "recessive" },
-        "Axanthic (VPI)": { type: "recessive" },
-        "Albino": { type: "recessive" },
-        "Pastel": { type: "inc-dominant", superName: "Super Pastel" },
-        "Enchi": { type: "inc-dominant", superName: "Super Enchi" },
-        "Yellow Belly": { type: "inc-dominant", superName: "Ivory" },
-        "Mojave": { type: "inc-dominant", superName: "Super Mojave (BEL)" },
-        "Lesser": { type: "inc-dominant", superName: "Super Lesser (BEL)" },
-        "Fire": { type: "inc-dominant", superName: "Black Eyed Leucistic" },
-        "Pinstripe": { type: "dominant" },
-        "Spider": { type: "dominant" }
-    };
-
-    const validGeneNames = Object.keys(geneDatabase);
-
-    // State Arrays for selected traits
-    // Format: { name: "Clown", state: "visual" | "het" }
+    // 1. MASTER DIRECTORY ROUTING & API FETCH
+    const MASTER_DIRECTORY_B64 = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6cTRZVWUzWjJQeGNsdlJtRWNxaVF1bk1KRXRXNVE5cmxOV21KOXF6RWdQcWM5OVVlVThud3VjYm91SFdzaE1Bdy9leGVj';
+    let GENETICS_SCRIPT_URL = "";
+    
+    // Core Data Structures
+    let fullGeneticsData = []; // Holds all fetched rows
+    let geneDatabase = {}; // Active dictionary for the currently selected species
+    let validGeneNames = []; // Active list for autocomplete
+    
     let sireTraits = [];
     let damTraits = [];
 
+    const speciesSelector = document.getElementById('speciesSelector');
     const sireInput = document.getElementById('sireInput');
     const damInput = document.getElementById('damInput');
-    const sireTags = document.getElementById('sireTags');
-    const damTags = document.getElementById('damTags');
     const calcBtn = document.getElementById('calculateBtn');
     const resultsContainer = document.getElementById('resultsContainer');
     const resultsList = document.getElementById('resultsList');
+    const subtitleText = document.getElementById('subtitleText');
+
+    function safeParseUrl(val) {
+        if (!val) return "";
+        let str = String(val).trim();
+        if (str.startsWith("http")) return str;
+        try { return atob(str).trim(); }
+        catch (e) { return str; }
+    }
+
+    // Initialize Database Connection
+    async function initGeneticsEngine() {
+        try {
+            // Step 1: Query Master Directory
+            const masterUrl = atob(MASTER_DIRECTORY_B64).trim();
+            const masterRes = await fetch(masterUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ pageName: "g_calculator.html" })
+            });
+            const masterJson = await masterRes.json();
+            
+            if (masterJson.status !== "success" || !masterJson.data["TerraConnect_Genetics"]) {
+                throw new Error("Genetics API route not found in Master Directory.");
+            }
+            
+            GENETICS_SCRIPT_URL = safeParseUrl(masterJson.data["TerraConnect_Genetics"]);
+
+            // Step 2: Fetch Genetics Data
+            subtitleText.innerText = "Downloading Genetic Sequencing Data...";
+            const geneRes = await fetch(`${GENETICS_SCRIPT_URL}?action=read_genes`);
+            const geneJson = await geneRes.json();
+
+            if (geneJson.status === "success" && geneJson.data) {
+                fullGeneticsData = geneJson.data;
+                populateSpeciesDropdown();
+            } else {
+                throw new Error("Failed to load gene database.");
+            }
+
+        } catch (err) {
+            console.error("Engine Init Error:", err);
+            subtitleText.innerHTML = '<span style="color:#ff5f5f"><i class="fas fa-exclamation-triangle"></i> Failed to connect to Genetic Database. Please try reloading the page.</span>';
+            speciesSelector.innerHTML = '<option value="" disabled selected>Connection Error</option>';
+        }
+    }
+
+    function populateSpeciesDropdown() {
+        const speciesSet = new Set();
+        fullGeneticsData.forEach(row => {
+            if (row.species) speciesSet.add(row.species);
+        });
+
+        speciesSelector.innerHTML = '<option value="" disabled selected>Select an Animal Species...</option>';
+        speciesSet.forEach(sp => {
+            speciesSelector.innerHTML += `<option value="${sp}">${sp}</option>`;
+        });
+
+        speciesSelector.disabled = false;
+        subtitleText.innerText = "A precise Mendelian genetic engine. Select a species to begin.";
+        if (typeof window.bindCursorHover === "function") window.bindCursorHover();
+    }
+
+    window.changeSpecies = function(selectedSpecies) {
+        // Build the localized gene database for the selected species
+        geneDatabase = {};
+        fullGeneticsData.forEach(row => {
+            if (row.species === selectedSpecies) {
+                geneDatabase[row.geneName] = {
+                    type: row.type,
+                    superName: row.superName || `Super ${row.geneName}`
+                };
+            }
+        });
+        
+        validGeneNames = Object.keys(geneDatabase).sort();
+
+        // Reset Inputs & Enable
+        sireTraits = [];
+        damTraits = [];
+        updateTags(sireTraits, 'sireTags');
+        updateTags(damTraits, 'damTags');
+        
+        sireInput.disabled = false;
+        damInput.disabled = false;
+        calcBtn.disabled = false;
+        resultsContainer.style.display = 'none';
+        
+        sireInput.value = "";
+        damInput.value = "";
+        
+        subtitleText.innerText = `Species loaded: ${selectedSpecies}. Start typing to search valid genes.`;
+    };
+
+    // Trigger Initialization on Load
+    document.addEventListener('DOMContentLoaded', initGeneticsEngine);
+
 
     // 2. AUTOCOMPLETE & UI LOGIC
     function createAutocomplete(inputEl, targetArray, tagsContainerId) {
@@ -383,35 +591,28 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
         inputEl.addEventListener("input", function(e) {
             let a, b, i, val = this.value;
             closeAllLists();
-            if (!val) { return false; }
+            if (!val || validGeneNames.length === 0) { return false; }
             currentFocus = -1;
             
             a = document.createElement("DIV");
             a.setAttribute("id", this.id + "autocomplete-list");
             a.setAttribute("class", "autocomplete-items");
-            // Basic styling for the dropdown
-            a.style.position = "absolute";
-            a.style.border = "1px solid var(--card-border)";
-            a.style.borderBottom = "none";
-            a.style.borderTop = "none";
-            a.style.zIndex = "99";
-            a.style.top = "100%";
-            a.style.left = "0";
-            a.style.right = "0";
-            a.style.background = "var(--card-bg)";
-            a.style.backdropFilter = "blur(15px)";
-            
             this.parentNode.appendChild(a);
             
+            let matches = 0;
             for (i = 0; i < validGeneNames.length; i++) {
-                if (validGeneNames[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+                if (validGeneNames[i].toUpperCase().includes(val.toUpperCase())) {
+                    matches++;
                     b = document.createElement("DIV");
-                    b.style.padding = "10px";
-                    b.style.cursor = "pointer";
-                    b.style.borderBottom = "1px solid var(--card-border)";
-                    b.style.color = "var(--text-main)";
-                    b.innerHTML = "<strong>" + validGeneNames[i].substr(0, val.length) + "</strong>";
-                    b.innerHTML += validGeneNames[i].substr(val.length);
+                    
+                    // Highlight matching substring
+                    const matchStart = validGeneNames[i].toUpperCase().indexOf(val.toUpperCase());
+                    const matchEnd = matchStart + val.length;
+                    const before = validGeneNames[i].substring(0, matchStart);
+                    const match = validGeneNames[i].substring(matchStart, matchEnd);
+                    const after = validGeneNames[i].substring(matchEnd);
+                    
+                    b.innerHTML = before + "<strong>" + match + "</strong>" + after;
                     b.innerHTML += "<input type='hidden' value='" + validGeneNames[i] + "'>";
                     
                     b.addEventListener("click", function(e) {
@@ -420,10 +621,52 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
                         inputEl.value = "";
                         closeAllLists();
                     });
+                    
                     a.appendChild(b);
                 }
             }
+            if (matches === 0) {
+                b = document.createElement("DIV");
+                b.innerHTML = "<em>No matching genes found</em>";
+                b.style.cursor = "default";
+                a.appendChild(b);
+            }
         });
+
+        inputEl.addEventListener("keydown", function(e) {
+            var x = document.getElementById(this.id + "autocomplete-list");
+            if (x) x = x.getElementsByTagName("div");
+            if (e.keyCode == 40) { // Down key
+                currentFocus++;
+                addActive(x);
+            } else if (e.keyCode == 38) { // Up key
+                currentFocus--;
+                addActive(x);
+            } else if (e.keyCode == 13) { // Enter key
+                e.preventDefault();
+                if (currentFocus > -1) {
+                    if (x) x[currentFocus].click();
+                } else if (x && x.length === 1 && !x[0].innerHTML.includes("No matching")) {
+                    x[0].click(); // Auto-select if only 1 valid match
+                }
+            }
+        });
+
+        function addActive(x) {
+            if (!x) return false;
+            removeActive(x);
+            if (currentFocus >= x.length) currentFocus = 0;
+            if (currentFocus < 0) currentFocus = (x.length - 1);
+            x[currentFocus].style.backgroundColor = "rgba(209, 179, 139, 0.1)";
+            x[currentFocus].style.color = "var(--accent-light)";
+        }
+
+        function removeActive(x) {
+            for (var i = 0; i < x.length; i++) {
+                x[i].style.backgroundColor = "";
+                x[i].style.color = "var(--text-main)";
+            }
+        }
 
         function closeAllLists(elmnt) {
             var x = document.getElementsByClassName("autocomplete-items");
@@ -439,8 +682,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
     }
 
     function addTrait(geneName, targetArray, containerId) {
-        // Prevent duplicates
-        if (targetArray.some(t => t.name === geneName)) return;
+        if (targetArray.some(t => t.name === geneName)) return; // Prevent duplicate genes
         
         targetArray.push({ name: geneName, state: "visual" });
         updateTags(targetArray, containerId);
@@ -455,26 +697,30 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
         
         container.innerHTML = array.map((trait, index) => {
             const geneData = geneDatabase[trait.name];
-            let borderColor = "#d1b38b"; // Default/Inc-Dom (Gold)
-            if (geneData.type === "recessive") borderColor = "#74b9ff"; // Blue
-            if (geneData.type === "dominant") borderColor = "#55efc4"; // Green
+            let borderColor = "var(--color-incdom)"; 
+            if (geneData.type === "recessive") borderColor = "var(--color-recessive)"; 
+            if (geneData.type === "dominant") borderColor = "var(--color-dominant)"; 
 
-            // Show Het toggle only for appropriate gene types
             let toggleHtml = "";
             if (geneData.type === "recessive") {
-                toggleHtml = `<span class="het-toggle" style="margin-left:5px; padding:2px 5px; background:rgba(0,0,0,0.4); border-radius:3px; cursor:pointer; font-size:0.65rem;" onclick="toggleHet(${index}, '${containerId}')">${trait.state === 'het' ? 'Het' : 'Visual'}</span>`;
+                const label = trait.state === 'het' ? 'Het' : 'Visual';
+                toggleHtml = `<span class="state-toggle" onclick="toggleState(${index}, '${containerId}')">${label}</span>`;
+            } else if (geneData.type === "inc-dominant") {
+                const label = trait.state === 'super' ? 'Super' : 'Visual';
+                toggleHtml = `<span class="state-toggle" onclick="toggleState(${index}, '${containerId}')">${label}</span>`;
             }
 
             return `
-            <div class="trait-tag" style="border-color: ${borderColor};">
+            <div class="trait-tag" style="border-left-color: ${borderColor};">
                 ${trait.name} ${toggleHtml}
                 <i class="fas fa-times-circle" style="cursor: pointer; margin-left: 5px;" onclick="removeTrait(${index}, '${containerId}')"></i>
             </div>
             `;
         }).join('');
+        
+        if (typeof window.bindCursorHover === "function") window.bindCursorHover();
     }
 
-    // Must be attached to window for inline onclick to work
     window.removeTrait = function(index, containerId) {
         if (containerId === 'sireTags') {
             sireTraits.splice(index, 1);
@@ -485,18 +731,25 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
         }
     };
 
-    window.toggleHet = function(index, containerId) {
+    window.toggleState = function(index, containerId) {
         const targetArray = containerId === 'sireTags' ? sireTraits : damTraits;
-        targetArray[index].state = targetArray[index].state === 'visual' ? 'het' : 'visual';
+        const trait = targetArray[index];
+        const geneData = geneDatabase[trait.name];
+        
+        if (geneData.type === "recessive") {
+            trait.state = trait.state === 'visual' ? 'het' : 'visual';
+        } else if (geneData.type === "inc-dominant") {
+            trait.state = trait.state === 'visual' ? 'super' : 'visual';
+        }
+        
         updateTags(targetArray, containerId);
     };
 
-    // Initialize Autocomplete
     createAutocomplete(sireInput, sireTraits, 'sireTags');
     createAutocomplete(damInput, damTraits, 'damTags');
 
 
-    // 3. GENETIC MATH ENGINE (Punnett Square Logic)
+    // 3. GENETIC MATH ENGINE (Mendelian Punnett Square)
     calcBtn.addEventListener('click', () => {
         if (sireTraits.length === 0 && damTraits.length === 0) {
             alert("Please add at least one genetic trait to calculate.");
@@ -517,7 +770,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
                         <div class="prob-bar-container">
                             <div class="prob-bar" style="width: ${res.probability}%"></div>
                         </div>
-                        <div class="morph-prob">${res.probability.toFixed(2)}%</div>
+                        <div class="morph-prob">${res.probability.toFixed(2).replace(/\.00$/, '')}%</div>
                     </div>
                 `).join('');
                 
@@ -528,7 +781,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
             } finally {
                 calcBtn.innerHTML = '<i class="fas fa-dna" style="margin-right: 8px;"></i> Compute Genetic Outcomes';
             }
-        }, 600);
+        }, 300);
     });
 
     function getAlleles(traitsArray, allInvolvedGenes) {
@@ -536,15 +789,16 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
         allInvolvedGenes.forEach(gene => {
             const trait = traitsArray.find(t => t.name === gene);
             if (!trait) {
-                alleles[gene] = [0, 0]; // Normal (Wild Type)
+                alleles[gene] = [0, 0]; // Wild Type (No gene present)
             } else {
                 const type = geneDatabase[gene].type;
                 if (type === "recessive") {
                     alleles[gene] = trait.state === "visual" ? [1, 1] : [1, 0];
+                } else if (type === "inc-dominant") {
+                    alleles[gene] = trait.state === "super" ? [1, 1] : [1, 0];
                 } else {
-                    // Assuming visual inputs for Inc-Dom/Dom represent the heterozygous visual form
-                    // (To fully support "Super" inputs, the database would map "Super Pastel" to [1,1])
-                    alleles[gene] = trait.state === "visual" ? [1, 0] : [0, 0]; 
+                    // Dominant: Super acts/looks identical, typically calculated as [1,0] unless explicitly homozygous
+                    alleles[gene] = [1, 0]; 
                 }
             }
         });
@@ -557,7 +811,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
         const sireAlleles = getAlleles(sire, allInvolvedGenes);
         const damAlleles = getAlleles(dam, allInvolvedGenes);
 
-        // Generate Punnett Square possibilities for each gene
+        // Generate Punnett Square outcomes per gene (4 possibilities each)
         let geneOutcomes = {};
         allInvolvedGenes.forEach(gene => {
             const s = sireAlleles[gene];
@@ -570,7 +824,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
             ];
         });
 
-        // Combine probabilities across all genes
+        // Combine probabilities across all independent genes using Cartesian product
         let combinations = [{ score: {}, count: 1 }];
 
         allInvolvedGenes.forEach(gene => {
@@ -580,7 +834,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
                     let newCombo = JSON.parse(JSON.stringify(combo));
                     newCombo.score[gene] = alleleSum;
                     
-                    // Check if this exact combo already exists in nextCombos
+                    // Group identical genetic outcomes
                     let existing = nextCombos.find(c => JSON.stringify(c.score) === JSON.stringify(newCombo.score));
                     if (existing) {
                         existing.count++;
@@ -595,26 +849,28 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
 
         const totalPossibilities = Math.pow(4, allInvolvedGenes.length);
 
-        // Translate allele sums back to visual names
+        // Translate abstract allele sums back into visual morph names
         let finalResults = combinations.map(combo => {
             let visualNames = [];
             let hetNames = [];
 
             for (const [gene, alleleSum] of Object.entries(combo.score)) {
-                const type = geneDatabase[gene].type;
-                if (type === "recessive") {
+                const geneData = geneDatabase[gene];
+                if (geneData.type === "recessive") {
                     if (alleleSum === 2) visualNames.push(gene);
                     if (alleleSum === 1) hetNames.push(`Het ${gene}`);
-                } else if (type === "inc-dominant") {
-                    if (alleleSum === 2) visualNames.push(geneDatabase[gene].superName || `Super ${gene}`);
+                } else if (geneData.type === "inc-dominant") {
+                    if (alleleSum === 2) visualNames.push(geneData.superName || `Super ${gene}`);
                     if (alleleSum === 1) visualNames.push(gene);
-                } else if (type === "dominant") {
-                    if (alleleSum > 0) visualNames.push(gene);
+                } else if (geneData.type === "dominant") {
+                    if (alleleSum > 0) visualNames.push(gene); // 1 or 2 alleles look identical
                 }
             }
 
+            // Clean up naming convention
             let fullName = visualNames.length > 0 ? visualNames.join(" ") : "Normal";
             if (hetNames.length > 0) {
+                // If it's just "Normal", write "Normal (Het Clown)". If it's visual, write "Pastel (Het Clown)"
                 fullName += ` (${hetNames.join(", ")})`;
             }
 
@@ -624,7 +880,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
             };
         });
 
-        // Aggregate matching visual outcomes
+        // Aggregate matching visual outcomes (sum probabilities for identical visual expressions)
         let aggregated = {};
         finalResults.forEach(res => {
             if (aggregated[res.name]) {
@@ -634,7 +890,7 @@ function googleTranslateElementInit() { new google.translate.TranslateElement({ 
             }
         });
 
-        // Convert back to array and sort descending
+        // Convert back to array and sort numerically descending
         let sortedOutput = Object.keys(aggregated).map(name => ({
             name: name,
             probability: aggregated[name]
