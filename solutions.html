@@ -342,8 +342,140 @@
                 <i class="fas fa-dna"></i>
             </div>
             <a href="https://aiterraconnect.com.br/g_calculator.html" class="tc-card">
-                <div class="tc-card-img">
-                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/GENE.jpg" alt="FarmConnect Architecture" onerror="this.style.display='none';">
+                <div class="tc-card-img" style="padding: 10px; background-color: #050505; position: relative;">
+                    <!-- Embedded Dynamic GenomaConnect SVG -->
+                    <style>
+                      .gc-svg { width: 100%; height: 100%; display: block; font-family: 'Courier New', Courier, monospace; pointer-events: none; }
+                      .gc-tech-line-bg { fill: none; stroke: #333; stroke-width: 4; stroke-linejoin: round; }
+                      .gc-tech-line-flow { fill: none; stroke: #ffffff; stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 10 20; animation: gcDataFlow 1.5s linear infinite; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)); }
+                      @keyframes gcDataFlow { to { stroke-dashoffset: -30; } }
+                      .gc-node-box { fill: #0a0a0a; stroke: #444; stroke-width: 2; rx: 4; }
+                      .gc-node-box.glow { stroke: #ffffff; filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.4)); }
+                      .gc-node-text { fill: #ffffff; font-size: 22px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+                      .gc-node-subtext { fill: #888; font-size: 14px; text-anchor: middle; dominant-baseline: middle; }
+                      .gc-prob-text { fill: #ffffff; font-size: 18px; font-weight: bold; transition: opacity 0.4s ease-in-out; }
+                      .gc-fade-group { transition: opacity 0.4s ease-in-out; }
+                      .gc-fade-out { opacity: 0; }
+                    </style>
+            
+                    <svg class="gc-svg" viewBox="0 0 850 500" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <filter id="white-glow" x="-20%" y="-20%" width="140%" height="140%">
+                            <feGaussianBlur stdDeviation="4" result="blur" />
+                            <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                          </filter>
+                        </defs>
+            
+                        <!-- Connections -->
+                        <path class="gc-tech-line-bg" d="M 210,250 L 250,250 L 290,140 L 350,140" />
+                        <path class="gc-tech-line-flow" d="M 210,250 L 250,250 L 290,140 L 350,140" />
+                        <path class="gc-tech-line-bg" d="M 210,250 L 250,250 L 290,360 L 350,360" />
+                        <path class="gc-tech-line-flow" d="M 210,250 L 250,250 L 290,360 L 350,360" />
+            
+                        <path class="gc-tech-line-bg" d="M 490,140 L 520,140 L 550,80 L 610,80" />
+                        <path class="gc-tech-line-flow" d="M 490,140 L 520,140 L 550,80 L 610,80" />
+                        <path class="gc-tech-line-bg" d="M 490,140 L 520,140 L 550,200 L 610,200" />
+                        <path class="gc-tech-line-flow" d="M 490,140 L 520,140 L 550,200 L 610,200" />
+            
+                        <path class="gc-tech-line-bg" d="M 490,360 L 520,360 L 550,300 L 610,300" />
+                        <path class="gc-tech-line-flow" d="M 490,360 L 520,360 L 550,300 L 610,300" />
+                        <path class="gc-tech-line-bg" d="M 490,360 L 520,360 L 550,420 L 610,420" />
+                        <path class="gc-tech-line-flow" d="M 490,360 L 520,360 L 550,420 L 610,420" />
+            
+                        <!-- Probabilities -->
+                        <g id="gc-probs" class="gc-fade-group">
+                          <text id="gc-p-l1t" x="240" y="175" class="gc-prob-text">50%</text>
+                          <text id="gc-p-l1b" x="240" y="335" class="gc-prob-text">50%</text>
+                          <text id="gc-p-l2t1" x="515" y="100" class="gc-prob-text">25%</text>
+                          <text id="gc-p-l2t2" x="515" y="190" class="gc-prob-text">25%</text>
+                          <text id="gc-p-l2b1" x="515" y="320" class="gc-prob-text">25%</text>
+                          <text id="gc-p-l2b2" x="515" y="410" class="gc-prob-text">25%</text>
+                        </g>
+            
+                        <!-- Nodes -->
+                        <rect x="50" y="210" width="160" height="80" class="gc-node-box glow" />
+                        <text x="130" y="228" class="gc-node-subtext" fill="#fff">ROOT GENOME</text>
+                        
+                        <!-- Animated Icon Container -->
+                        <g id="gc-animal-container" class="gc-fade-group">
+                          <image id="gc-animal-img" href="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LOGOS%20OROBORO_NO_BKGRD---accent.png" x="110" y="235" width="40" height="40" preserveAspectRatio="xMidYMid meet" />
+                          <text id="gc-animal-name" x="130" y="282" class="gc-node-text" fill="#fff">SNAKE</text>
+                        </g>
+            
+                        <rect x="350" y="115" width="140" height="50" class="gc-node-box" />
+                        <text x="420" y="133" class="gc-node-text">Visual Morph</text>
+                        <text x="420" y="151" class="gc-node-subtext">Homozygous</text>
+            
+                        <rect x="350" y="335" width="140" height="50" class="gc-node-box" />
+                        <text x="420" y="353" class="gc-node-text">Wild Type</text>
+                        <text x="420" y="371" class="gc-node-subtext">Heterozygous</text>
+            
+                        <rect x="610" y="55" width="150" height="50" class="gc-node-box" />
+                        <text x="685" y="73" class="gc-node-text">Super Form</text>
+                        <text x="685" y="91" class="gc-node-subtext">Outcome A</text>
+            
+                        <rect x="610" y="175" width="150" height="50" class="gc-node-box" />
+                        <text x="685" y="193" class="gc-node-text">Standard</text>
+                        <text x="685" y="211" class="gc-node-subtext">Outcome B</text>
+            
+                        <rect x="610" y="275" width="150" height="50" class="gc-node-box" />
+                        <text x="685" y="293" class="gc-node-text">100% Het</text>
+                        <text x="685" y="311" class="gc-node-subtext">Outcome C</text>
+            
+                        <rect x="610" y="395" width="150" height="50" class="gc-node-box" />
+                        <text x="685" y="413" class="gc-node-text">Pos Het</text>
+                        <text x="685" y="431" class="gc-node-subtext">Outcome D</text>
+                    </svg>
+            
+                    <script>
+                        (function() {
+                            const animals = [
+                              { name: "SNAKE",  src: "https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LOGOS%20OROBORO_NO_BKGRD---accent.png" },
+                              { name: "PLANT",  src: "https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LEAF_LOGO---accent.png" },
+                              { name: "DOG",    src: "https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/WOLF1_NO_BACKGROUND---accent.png" },
+                              { name: "HARPIA", src: "https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARPIA_LOGO_NO_BKGRD.png" }
+                            ];
+                            
+                            let idx = 0;
+                            const container = document.getElementById('gc-animal-container');
+                            const probs = document.getElementById('gc-probs');
+                            const img = document.getElementById('gc-animal-img');
+                            const name = document.getElementById('gc-animal-name');
+            
+                            const p = [
+                                document.getElementById('gc-p-l1t'), document.getElementById('gc-p-l1b'),
+                                document.getElementById('gc-p-l2t1'), document.getElementById('gc-p-l2t2'),
+                                document.getElementById('gc-p-l2b1'), document.getElementById('gc-p-l2b2')
+                            ];
+            
+                            function getSplit() {
+                                const v1 = Math.floor(Math.random() * 70) + 15;
+                                return [v1, 100 - v1];
+                            }
+            
+                            setInterval(() => {
+                                container.classList.add('gc-fade-out');
+                                probs.classList.add('gc-fade-out');
+                                
+                                setTimeout(() => {
+                                    idx = (idx + 1) % animals.length;
+                                    name.textContent = animals[idx].name;
+                                    img.setAttribute('href', animals[idx].src);
+                                    
+                                    const [l1t, l1b] = getSplit();
+                                    const [l2t1, l2t2] = getSplit();
+                                    const [l2b1, l2b2] = getSplit();
+            
+                                    p[0].textContent = l1t + '%'; p[1].textContent = l1b + '%';
+                                    p[2].textContent = l2t1 + '%'; p[3].textContent = l2t2 + '%';
+                                    p[4].textContent = l2b1 + '%'; p[5].textContent = l2b2 + '%';
+                                    
+                                    container.classList.remove('gc-fade-out');
+                                    probs.classList.remove('gc-fade-out');
+                                }, 400); 
+                            }, 3500); 
+                        })();
+                    </script>
                 </div>
                 <div class="tc-card-content">
                     <h3>GenomaConnect | Genetics Calculator</h3>
