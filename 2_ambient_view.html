@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-29L48K7ZCY"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-29L48K7ZCY', { 'send_page_view': true });
+    </script>
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TerraConnect | Lean Monitoring</title>
+    
+    <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/terraconnect_ICON_no_bkgr.png">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <style>
+        :root {
+            --bg-dark: #070b14; 
+            --sidebar-bg: #0d1117; 
+            --accent: #d1b38b; 
+            --text-light: #f4e9d8; 
+            --gray-panel: #1e1e1e; 
+            --border: #2d3139; 
+            --text-muted: #9ca3af;
+        }
+
+        * { box-sizing: border-box; cursor: none; margin: 0; padding: 0;}
+        body { background-color: var(--bg-dark); color: var(--text-light); font-family: 'Inter', sans-serif; display: flex; height: 100vh; overflow: hidden; }
+
+        /* --- CUSTOM CURSOR --- */
+        .cursor-dot {width: 5px; height: 5px; background-color: var(--accent);position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);border-radius: 50%; z-index: 999999; pointer-events: none;}
+        .cursor-outline {width: 30px; height: 30px; border: 1px solid var(--accent);position: fixed; top: 0; left: 0; transform: translate(-50%, -50%);border-radius: 50%; z-index: 999998; pointer-events: none;transition: transform 0.2s ease-out, background-color 0.2s ease-out; }
+        @media (max-width: 768px) { .cursor-dot, .cursor-outline { display: none; } * { cursor: auto; } }
+
+        /* --- VIDEO BACKGROUND --- */
+        .background-video { position: fixed; right: 0; bottom: 0; min-width: 100%; min-height: 100%; z-index: -1; object-fit: cover; filter: brightness(0.25); }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 320px; background-color: var(--sidebar-bg); border-right: 1px solid var(--border); padding: 25px; display: flex; flex-direction: column; justify-content: space-between; z-index: 10; overflow-y: auto;}
+        .sidebar::-webkit-scrollbar { display: none; }
+        .animal-photo { width: 55%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px; background: rgba(0,0,0,0.3); border: 2px solid var(--border); margin: 0 auto 15px auto; display: block;}
+        .dyn-name {font-family: 'Cinzel', serif; font-size: 2rem; letter-spacing: 2px; color: var(--accent); text-align: center; margin-bottom: 20px;}
+        .bio-item { font-size: 0.85rem; margin-bottom: 15px; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 8px;}
+        .bio-item b { color: var(--accent); display: block; font-size: 0.7rem; text-transform: uppercase; margin-bottom: 4px; }
+        
+        .btn-back { display: block; text-align: center; text-decoration: none; color: var(--accent); border: 1px solid var(--accent); padding: 12px; border-radius: 5px; font-size: 0.8rem; font-family: 'Cinzel', serif; transition: 0.3s; margin-top: 30px;}
+        .btn-back:hover { background: var(--accent); color: var(--bg-dark); }
+
+        /* --- LEAN SCANDINAVIAN LAYOUT --- */
+        .main-content { flex: 1; padding: 40px; display: flex; gap: 30px; overflow: hidden; }
+        
+        .left-col { flex: 0 0 400px; display: flex; flex-direction: column; gap: 20px; overflow-y: auto; padding-right: 10px; scrollbar-width: none;}
+        .left-col::-webkit-scrollbar { display: none; }
+        
+        .right-col { flex: 1; display: flex; flex-direction: column; gap: 20px; border-left: 1px solid var(--border); padding-left: 30px; display: none;} /* Hidden until clicked */
+        
+        .header-title { font-family: 'Cinzel', serif; font-size: 2rem; color: var(--accent); margin-bottom: 20px; letter-spacing: 2px;}
+
+        /* Unified Master Cards */
+        .master-card { background: rgba(10, 12, 16, 0.7); border: 1px solid var(--border); backdrop-filter: blur(15px); border-radius: 12px; padding: 25px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden;}
+        .master-card:hover { border-color: var(--accent); transform: translateX(5px); background: rgba(20, 22, 28, 0.85);}
+        .master-card.active { border-color: var(--accent); border-left: 4px solid var(--accent); background: rgba(20, 22, 28, 0.95);}
+        
+        .card-title { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--accent); border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;}
+        
+        .data-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .data-point { display: flex; flex-direction: column; }
+        .data-label { font-size: 0.65rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;}
+        .data-val { font-size: 1.3rem; font-weight: 600; color: var(--text-light); }
+        .data-val span { font-size: 0.75rem; color: var(--text-muted); margin-left: 2px; font-weight: 400;}
+
+        /* Chart Area */
+        .chart-container { flex: 1; background: rgba(0,0,0,0.4); border: 1px solid var(--border); border-radius: 12px; padding: 20px; display: flex; flex-direction: column;}
+        .chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .chart-header h3 { font-size: 0.9rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; font-family: 'Cinzel', serif;}
+        .canvas-wrapper { flex: 1; position: relative; width: 100%; height: 100%; min-height: 250px;}
+
+        /* Status Indicator */
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5f5f; display: inline-block; margin-right: 8px;}
+        .status-dot.online { background: #55efc4; box-shadow: 0 0 8px #55efc4; }
+
+        @media (max-width: 1200px) {
+            .main-content { flex-direction: column; overflow-y: auto;}
+            .left-col { flex: none; width: 100%; }
+            .right-col { border-left: none; border-top: 1px solid var(--border); padding-left: 0; padding-top: 30px;}
+            .chart-container { min-height: 350px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <video autoplay muted loop playsinline id="bgVideo" class="background-video">
+        <source src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/VIDEO/MAIN_WALLPAPER.mp4" type="video/mp4">
+    </video>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div>
+            <img id="dynPhoto" src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/HARPIA_LOGO_NO_BKGRD.png" alt="Animal Photo" class="animal-photo">
+            <h2 id="dynName" class="dyn-name">---</h2>
+            
+            <div class="bio-item"><b>Scientific Name</b> <span id="dynScientific">---</span></div>
+            <div class="bio-item"><b>Location</b> <span id="dynLoc">---</span></div>
+            <div class="bio-item"><b>Channel ID</b> <span id="dynChannel">---</span></div>
+        </div>
+        
+        <div>
+            <a href="l_maindashboard.html" class="btn-back">
+                <i class="fas fa-arrow-left"></i> BACK TO DASHBOARD
+            </a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+        
+        <!-- LEFT COLUMN: Consolidated Cards -->
+        <div class="left-col">
+            <h1 class="header-title" id="dynAmbient">LOADING...</h1>
+
+            <!-- External Card -->
+            <div class="master-card" onclick="openUnitCharts('external', this)">
+                <div class="card-title">
+                    <span><i class="fas fa-cloud-sun"></i> External (Open-Meteo)</span>
+                    <i class="fas fa-chevron-right" style="font-size: 0.8rem; opacity: 0.5;"></i>
+                </div>
+                <div class="data-grid">
+                    <div class="data-point">
+                        <span class="data-label">Temperature</span>
+                        <div class="data-val" id="val-ext-temp">--<span>°C</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Humidity</span>
+                        <div class="data-val" id="val-ext-hum">--<span>%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Sensor Card -->
+            <div class="master-card" onclick="openUnitCharts('main', this)">
+                <div class="card-title">
+                    <span><i class="fas fa-microchip"></i> Main Sensor Unit</span>
+                    <i class="fas fa-chevron-right" style="font-size: 0.8rem; opacity: 0.5;"></i>
+                </div>
+                <div class="data-grid">
+                    <div class="data-point">
+                        <span class="data-label">Air Temp</span>
+                        <div class="data-val" id="val-main-temp">--<span>°C</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Air Hum</span>
+                        <div class="data-val" id="val-main-hum">--<span>%</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">CO2</span>
+                        <div class="data-val" id="val-main-co2">--<span>ppm</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Signal (RSSI)</span>
+                        <div class="data-val" id="val-main-rssi">--<span>dBm</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Remote Sensor Card -->
+            <div class="master-card" onclick="openUnitCharts('remote', this)">
+                <div class="card-title">
+                    <span><i class="fas fa-broadcast-tower"></i> Remote Sensor Unit</span>
+                    <i class="fas fa-chevron-right" style="font-size: 0.8rem; opacity: 0.5;"></i>
+                </div>
+                <div class="data-grid">
+                    <div class="data-point">
+                        <span class="data-label">RS Temp</span>
+                        <div class="data-val" id="val-rs-temp">--<span>°C</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">RS Hum</span>
+                        <div class="data-val" id="val-rs-hum">--<span>%</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Battery SOC</span>
+                        <div class="data-val" id="val-rs-bat">--<span>%</span></div>
+                    </div>
+                    <div class="data-point">
+                        <span class="data-label">Signal (RSSI)</span>
+                        <div class="data-val" id="val-rs-rssi">--<span>dBm</span></div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+
+        <!-- RIGHT COLUMN: Dual Charts -->
+        <div class="right-col" id="chartPanel">
+            
+            <h2 class="header-title" id="chartPanelTitle" style="margin-bottom: 0;">Select a unit</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 15px;"><span class="status-dot online" id="chartStatusDot"></span><span id="chartStatusText">Live Data Stream Active</span></p>
+
+            <!-- Chart 1: Raw Values (Temp, CO2, Light) -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Physical Fields (Raw Values)</h3>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="rawChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Chart 2: Percentages (Humidities, Battery, Water Level) -->
+            <div class="chart-container">
+                <div class="chart-header">
+                    <h3>Physical Fields (Percentages %)</h3>
+                </div>
+                <div class="canvas-wrapper">
+                    <canvas id="pctChart"></canvas>
+                </div>
+            </div>
+            
+        </div>
+    </main>
+
+<script>
+    // --- CURSOR LOGIC ---
+    const cursorDot = document.querySelector('.cursor-dot');
+    const cursorOutline = document.querySelector('.cursor-outline');
+    if (cursorDot && cursorOutline) {
+        window.addEventListener('mousemove', e => {
+            cursorDot.style.left = `${e.clientX}px`;
+            cursorDot.style.top = `${e.clientY}px`;
+            cursorOutline.animate([{ left: cursorOutline.style.left || `${e.clientX}px`, top: cursorOutline.style.top || `${e.clientY}px` }, { left: `${e.clientX}px`, top: `${e.clientY}px` }], { duration: 250, fill: "forwards" });
+        });
+        document.querySelectorAll('a, .master-card').forEach(el => {
+            el.addEventListener('mouseenter', () => { cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)'; cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)'; });
+            el.addEventListener('mouseleave', () => { cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)'; cursorOutline.style.backgroundColor = 'transparent'; });
+        });
+    }
+
+    // --- SECURITY & ROUTING (LABORATORY MASTER) ---
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentPageId = urlParams.get('id');
+    const MASTER_DIRECTORY_B64 = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J6cTRZVWUzWjJQeGNsdlJtRWNxaVF1bk1KRXRXNVE5cmxOV21KOXF6RWdQcWM5OVVlVThud3VjYm91SFdzaE1Bdy9leGVj'; 
+    let PAGEID_SCRIPT_URL = "";
+
+    function checkSecurity() {
+        const userString = localStorage.getItem('currentUser');
+        const authToken = sessionStorage.getItem('authToken');
+        if (!userString || !authToken) {
+            window.location.href = "l_authentication.html"; 
+            return null;
+        }
+        const currentUser = JSON.parse(userString);
+        currentUser.authToken = authToken;
+        return currentUser;
+    }
+    const loggedUser = checkSecurity();
+    const authParams = loggedUser ? `&authToken=${encodeURIComponent(loggedUser.authToken)}&csrfToken=${encodeURIComponent(loggedUser.authToken)}` : "";
+
+    let mainChannelId = "", mainReadKey = "";
+    let r1ChannelId = "", r1ReadKey = "";
+    let homeLat = 0, homeLon = 0;
+
+    let rawChartObj = null;
+    let pctChartObj = null;
+
+    async function initializeSystem() {
+        if (!currentPageId || !loggedUser) return;
+        
+        try {
+            const masterRes = await fetch(atob(MASTER_DIRECTORY_B64).trim(), {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ pageName: "l_ambient_view.html" })
+            });
+            const masterJson = await masterRes.json();
+            
+            if (masterJson.status === "success") {
+                PAGEID_SCRIPT_URL = atob(masterJson.data["Laboratory_PageID"]);
+                
+                const pageRes = await fetch(`${PAGEID_SCRIPT_URL}?userID=${encodeURIComponent(loggedUser.userID)}&pageID=${encodeURIComponent(currentPageId)}${authParams}`);
+                const pageJson = await pageRes.json();
+                
+                if (pageJson.status === "success") {
+                    const data = pageJson.data;
+                    document.getElementById('dynAmbient').innerText = String(data[2] || "Ambient").toUpperCase();
+                    document.getElementById('dynName').innerText = data[3] || "---";
+                    document.getElementById('dynScientific').innerText = data[5] || "---";
+                    
+                    homeLat = parseFloat(data[8]);
+                    homeLon = parseFloat(data[9]);
+                    if (!isNaN(homeLat) && !isNaN(homeLon)) document.getElementById('dynLoc').innerText = "Location Synced";
+
+                    mainChannelId = data[10];
+                    mainReadKey = data[12];
+                    r1ChannelId = data[13];
+                    r1ReadKey = data[15];
+                    document.getElementById('dynChannel').innerText = mainChannelId || "---";
+                    
+                    if(data[19] && data[19].startsWith('http')) document.getElementById('dynPhoto').src = data[19];
+
+                    // Kick off live updates
+                    updateLiveSensors();
+                    setInterval(updateLiveSensors, 20000);
+                }
+            }
+        } catch (e) {
+            console.error("Initialization failed:", e);
+        }
+    }
+
+    // --- LIVE SENSOR UPDATES (LEFT PANEL) ---
+    async function updateLiveSensors() {
+        // Open-Meteo
+        if (homeLat && homeLon) {
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${homeLat}&longitude=${homeLon}&current=temperature_2m,relative_humidity_2m`);
+                const data = await res.json();
+                if (data.current) {
+                    document.getElementById('val-ext-temp').innerHTML = `${data.current.temperature_2m}<span>°C</span>`;
+                    document.getElementById('val-ext-hum').innerHTML = `${data.current.relative_humidity_2m}<span>%</span>`;
+                }
+            } catch (e) {}
+        }
+        // Main Sensor
+        if (mainChannelId && mainReadKey) {
+            try {
+                const res = await fetch(`https://api.thingspeak.com/channels/${mainChannelId}/feeds.json?api_key=${mainReadKey}&results=1`);
+                const data = await res.json();
+                if (data.feeds[0]) {
+                    if(data.feeds[0].field1) document.getElementById('val-main-temp').innerHTML = `${parseFloat(data.feeds[0].field1).toFixed(1)}<span>°C</span>`;
+                    if(data.feeds[0].field2) document.getElementById('val-main-hum').innerHTML = `${parseFloat(data.feeds[0].field2).toFixed(1)}<span>%</span>`;
+                    if(data.feeds[0].field3) document.getElementById('val-main-co2').innerHTML = `${parseFloat(data.feeds[0].field3).toFixed(0)}<span>ppm</span>`;
+                    if(data.feeds[0].field8) document.getElementById('val-main-rssi').innerHTML = `${parseFloat(data.feeds[0].field8).toFixed(0)}<span>dBm</span>`;
+                }
+            } catch (e) {}
+        }
+        // Remote Sensor
+        if (r1ChannelId && r1ReadKey) {
+            try {
+                const res = await fetch(`https://api.thingspeak.com/channels/${r1ChannelId}/feeds.json?api_key=${r1ReadKey}&results=1`);
+                const data = await res.json();
+                if (data.feeds[0]) {
+                    if(data.feeds[0].field1) document.getElementById('val-rs-temp').innerHTML = `${parseFloat(data.feeds[0].field1).toFixed(1)}<span>°C</span>`;
+                    if(data.feeds[0].field2) document.getElementById('val-rs-hum').innerHTML = `${parseFloat(data.feeds[0].field2).toFixed(1)}<span>%</span>`;
+                    if(data.feeds[0].field4) document.getElementById('val-rs-bat').innerHTML = `${parseFloat(data.feeds[0].field4).toFixed(1)}<span>%</span>`;
+                    if(data.feeds[0].field5) document.getElementById('val-rs-rssi').innerHTML = `${parseFloat(data.feeds[0].field5).toFixed(0)}<span>dBm</span>`;
+                }
+            } catch (e) {}
+        }
+    }
+
+    // --- DUAL CHART RENDERING (RIGHT PANEL) ---
+    async function openUnitCharts(unitType, cardElement) {
+        // UI Highlighting
+        document.querySelectorAll('.master-card').forEach(c => c.classList.remove('active'));
+        cardElement.classList.add('active');
+        document.getElementById('chartPanel').style.display = 'flex';
+        
+        let title = "";
+        if (unitType === 'external') title = "External Environment History";
+        if (unitType === 'main') title = "Main Sensor Unit History";
+        if (unitType === 'remote') title = "Remote Sensor Unit History";
+        document.getElementById('chartPanelTitle').innerText = title;
+
+        // Destroy old charts to prevent overlapping
+        if (rawChartObj) rawChartObj.destroy();
+        if (pctChartObj) pctChartObj.destroy();
+
+        if (unitType === 'external') {
+            await renderOpenMeteoCharts();
+        } else {
+            const channel = unitType === 'main' ? mainChannelId : r1ChannelId;
+            const key = unitType === 'main' ? mainReadKey : r1ReadKey;
+            if (channel && key) {
+                await renderThingSpeakCharts(channel, key, unitType);
+            } else {
+                document.getElementById('chartStatusText').innerText = "Sensor channel not configured.";
+                document.getElementById('chartStatusDot').classList.remove('online');
+            }
+        }
+    }
+
+    async function renderOpenMeteoCharts() {
+        if (!homeLat || !homeLon) return;
+        try {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${homeLat}&longitude=${homeLon}&past_days=7&hourly=temperature_2m,relative_humidity_2m`;
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            const labels = data.hourly.time.map(t => {
+                const d = new Date(t);
+                return `${d.getDate()}/${d.getMonth()+1} ${d.getHours()}:00`;
+            });
+
+            // Chart 1: Raw (Temperature)
+            rawChartObj = new Chart(document.getElementById('rawChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Temperature (°C)', data: data.hourly.temperature_2m, borderColor: '#ff9ff3', borderWidth: 2, pointRadius: 0, tension: 0.3 }]
+                },
+                options: getChartOptions('°C')
+            });
+
+            // Chart 2: Pct (Humidity)
+            pctChartObj = new Chart(document.getElementById('pctChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Humidity (%)', data: data.hourly.relative_humidity_2m, borderColor: '#48dbfb', borderWidth: 2, pointRadius: 0, tension: 0.3 }]
+                },
+                options: Object.assign({}, getChartOptions('%'), { scales: { y: { min: 0, max: 100 } } })
+            });
+
+        } catch(e) { console.error("OpenMeteo error", e); }
+    }
+
+    async function renderThingSpeakCharts(channel, key, unitType) {
+        try {
+            const url = `https://api.thingspeak.com/channels/${channel}/feeds.json?api_key=${key}&results=100`;
+            const res = await fetch(url);
+            const data = await res.json();
+            
+            const labels = data.feeds.map(f => {
+                const d = new Date(f.created_at);
+                return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+            });
+
+            let rawDatasets = [];
+            let pctDatasets = [];
+
+            if (unitType === 'main') {
+                rawDatasets = [
+                    { label: 'Air Temp (°C)', data: data.feeds.map(f => f.field1), borderColor: '#ff9ff3', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'CO2 (ppm)', data: data.feeds.map(f => f.field3), borderColor: '#a3b18a', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'Light (lx)', data: data.feeds.map(f => f.field7), borderColor: '#feca57', borderWidth: 2, pointRadius: 1, tension: 0.3 }
+                ];
+                pctDatasets = [
+                    { label: 'Air Hum (%)', data: data.feeds.map(f => f.field2), borderColor: '#48dbfb', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'Ground Hum (%)', data: data.feeds.map(f => f.field4), borderColor: '#d4a373', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'Water Lvl (%)', data: data.feeds.map(f => f.field5), borderColor: '#00f2ff', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'Battery (%)', data: data.feeds.map(f => f.field6), borderColor: '#55efc4', borderWidth: 2, pointRadius: 1, tension: 0.3 }
+                ];
+            } else {
+                rawDatasets = [
+                    { label: 'RS Air Temp (°C)', data: data.feeds.map(f => f.field1), borderColor: '#ff9ff3', borderWidth: 2, pointRadius: 1, tension: 0.3 }
+                ];
+                pctDatasets = [
+                    { label: 'RS Air Hum (%)', data: data.feeds.map(f => f.field2), borderColor: '#48dbfb', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'RS Ground Hum (%)', data: data.feeds.map(f => f.field3), borderColor: '#d4a373', borderWidth: 2, pointRadius: 1, tension: 0.3 },
+                    { label: 'RS Battery (%)', data: data.feeds.map(f => f.field4), borderColor: '#55efc4', borderWidth: 2, pointRadius: 1, tension: 0.3 }
+                ];
+            }
+
+            rawChartObj = new Chart(document.getElementById('rawChart').getContext('2d'), {
+                type: 'line', data: { labels: labels, datasets: rawDatasets }, options: getChartOptions('')
+            });
+
+            pctChartObj = new Chart(document.getElementById('pctChart').getContext('2d'), {
+                type: 'line', data: { labels: labels, datasets: pctDatasets }, options: Object.assign({}, getChartOptions('%'), { scales: { y: { min: 0, max: 100, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af' } } } })
+            });
+
+        } catch(e) { console.error("ThingSpeak error", e); }
+    }
+
+    function getChartOptions(fallbackUnit) {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#f4e9d8', font: { size: 10, family: 'Inter' } } },
+                tooltip: { mode: 'index', intersect: false }
+            },
+            scales: {
+                x: { grid: { display: false }, ticks: { color: '#9ca3af', maxTicksLimit: 6 } },
+                y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9ca3af', callback: function(val) { return val + fallbackUnit; } } }
+            }
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', initializeSystem);
+</script>
+</body>
+</html>
