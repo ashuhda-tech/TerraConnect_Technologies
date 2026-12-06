@@ -724,8 +724,15 @@
         </div>
 
         <div id="section-camera">
-            <h3 class="a70-font" style="font-size: 0.9rem; color: var(--accent); margin-bottom: 15px;">
-                <i class="fas fa-video"></i> Live Monitoring | Camera
+            <h3 class="a70-font" style="font-size: 0.9rem; color: var(--accent); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
+                <span><i class="fas fa-video"></i> Live Monitoring | Camera</span>
+                <div class="cam-controls" style="display: flex; gap: 10px; opacity: 0.8;">
+                    <button onclick="rotateCam('ccw')" title="Rotate Counter-Clockwise" style="background:transparent; border:1px solid var(--accent); color:var(--accent); border-radius:4px; padding:4px 8px; cursor:pointer;"><i class="fas fa-undo"></i></button>
+                    <button onclick="rotateCam('cw')" title="Rotate Clockwise" style="background:transparent; border:1px solid var(--accent); color:var(--accent); border-radius:4px; padding:4px 8px; cursor:pointer;"><i class="fas fa-redo"></i></button>
+                    <button onclick="flipCam('h')" title="Flip Horizontal" style="background:transparent; border:1px solid var(--accent); color:var(--accent); border-radius:4px; padding:4px 8px; cursor:pointer;"><i class="fas fa-arrows-alt-h"></i></button>
+                    <button onclick="flipCam('v')" title="Flip Vertical" style="background:transparent; border:1px solid var(--accent); color:var(--accent); border-radius:4px; padding:4px 8px; cursor:pointer;"><i class="fas fa-arrows-alt-v"></i></button>
+                    <button onclick="resetCamTransform()" title="Reset View" style="background:transparent; border:1px solid var(--text-muted); color:var(--text-muted); border-radius:4px; padding:4px 8px; cursor:pointer;"><i class="fas fa-sync-alt"></i></button>
+                </div>
             </h3>
             <div class="camera-card" id="camera-card">
                 <div id="cameraOverlay" class="camera-overlay">
@@ -734,9 +741,12 @@
                     <i class="fas fa-wifi" style="font-size: 2rem; color: var(--accent); margin-bottom: 10px; opacity: 0.8;"></i>
                     <p class="a70-font" style="font-size: 0.8rem; color: var(--accent); text-shadow: 2px 2px 4px rgba(0,0,0,0.8);">SIGNAL LOST - RECONNECTING...</p>
                 </div>
-        
-                <img id="cameraStream" class="camera-stream" src="" onload="hideCamOverlay()" onerror="showCamOverlay()">
-
+                
+                <!-- Wrapper ensures rotation doesn't break card bounds -->
+                <div style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; z-index: 1;">
+                    <img id="cameraStream" src="" onload="hideCamOverlay()" onerror="showCamOverlay()" style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease;">
+                </div>
+                
                 <div class="cam-status-bar">
                     <span id="camStatusText" style="color: #ff5f5f;">Status: Offline</span>
                     <div style="display: flex; gap: 6px;">
@@ -2662,6 +2672,43 @@ async function processAndUploadImage() {
 }
 
 // Section Live Camera
+let camRotation = parseInt(localStorage.getItem('camRot_' + currentPageId)) || 0;
+let camScaleX = parseInt(localStorage.getItem('camFlipX_' + currentPageId)) || 1;
+let camScaleY = parseInt(localStorage.getItem('camFlipY_' + currentPageId)) || 1;
+
+function applyCamTransform() {
+    const stream = document.getElementById('cameraStream');
+    if (!stream) return;
+    // Scale adjusts based on rotation so the image covers the 16:9 box correctly when vertical
+    let scaleAdjust = (camRotation % 180 !== 0) ? 1.78 : 1; 
+    stream.style.transform = `scale(${scaleAdjust}) rotate(${camRotation}deg) scaleX(${camScaleX}) scaleY(${camScaleY})`;
+    // Save state
+    localStorage.setItem('camRot_' + currentPageId, camRotation);
+    localStorage.setItem('camFlipX_' + currentPageId, camScaleX);
+    localStorage.setItem('camFlipY_' + currentPageId, camScaleY);
+}
+
+function rotateCam(dir) {
+    if (dir === 'cw') camRotation = (camRotation + 90) % 360;
+    if (dir === 'ccw') camRotation = (camRotation - 90) % 360;
+    applyCamTransform();
+}
+
+function flipCam(axis) {
+    if (axis === 'h') camScaleX *= -1;
+    if (axis === 'v') camScaleY *= -1;
+    applyCamTransform();
+}
+
+function resetCamTransform() {
+    camRotation = 0;camScaleX = 1;camScaleY = 1;
+    applyCamTransform();
+}
+
+// Call once on load to restore saved state
+document.addEventListener('DOMContentLoaded', () => {
+    setTimeout(applyCamTransform, 500); 
+});
 function isValidCamAddress(val) {
     if (!val) return false;
     const clean = String(val).trim();
