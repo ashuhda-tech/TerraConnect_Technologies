@@ -2050,7 +2050,9 @@ function renderShedding(processedData, color) {
 
     if (sheddingChart) sheddingChart.destroy();
 
-    const config = buildForecastChartConfig('Days between Sheds', formattedData, color, ctx);
+    const config = buildForecastChartConfig('Days between Sheds', formattedData, color, ctx, {
+        useValuesAsDayIntervals: true
+    });
 
     // Calculate days elapsed since the last recorded shedding event
     const latestShedRecord = processedData.length > 0 ? processedData[processedData.length - 1] : null;
@@ -2108,7 +2110,18 @@ function renderShedding(processedData, color) {
                 config.data.datasets[1].spanGaps = true; // Keep red dashed prediction line continuous across Today
 
                 // Yellow dot marking Today (X) and days since last shed (Y)
-                config.data.datasets.push({label: 'Days Since Last Shed (Today)',data: currentElapsedValues,borderColor: '#feca57',backgroundColor: '#feca57',pointBackgroundColor: '#feca57',pointBorderColor: '#ffffff',pointBorderWidth: 2,pointRadius: 7,pointHoverRadius: 10,showLine: false, fill: false
+                config.data.datasets.push({
+                    label: 'Days Since Last Shed (Today)',
+                    data: currentElapsedValues,
+                    borderColor: '#feca57',
+                    backgroundColor: '#feca57',
+                    pointBackgroundColor: '#feca57',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 2,
+                    pointRadius: 7,
+                    pointHoverRadius: 10,
+                    showLine: false,
+                    fill: false
                 });
             }
         }
@@ -2144,36 +2157,60 @@ function renderHeigth(events, color) {
 function buildForecastChartConfig(labelString, dataArray, color, ctx, forecastOptions = {}) {
     const labels = dataArray.map(e => e[1]);
     const realValues = dataArray.map(e => parseFloat(e[3]));
-    
+
     const forecast = generateForecast(realValues, 2, forecastOptions);
-    
+    const projectedValues = forecastOptions.useValuesAsDayIntervals
+        ? forecast.values.map(v => Math.max(1, v))
+        : forecast.values;
+
     const paddedRealValues = [...realValues];
     const forecastValues = new Array(Math.max(0, realValues.length - 1)).fill(null);
-    
+
     if (realValues.length > 0) {
-        let avgIntervalMs = 0;
-        let parsedDates = labels.map(l => new Date(l).getTime()).filter(t => !isNaN(t));
-        
+        let parsedDates = labels
+            .map(l => parseSafeLocalDate(l).getTime())
+            .filter(t => !isNaN(t));
+
+        let avgIntervalMs = 7 * 24 * 60 * 60 * 1000;
         if (parsedDates.length >= 2) {
             parsedDates.sort((a, b) => a - b);
             const firstDate = parsedDates[0];
             const lastDate = parsedDates[parsedDates.length - 1];
             avgIntervalMs = (lastDate - firstDate) / (parsedDates.length - 1);
             if (avgIntervalMs < 86400000) avgIntervalMs = 86400000;
+        }
+
+        const lastKnownRaw = parsedDates.length > 0 ? new Date(parsedDates[parsedDates.length - 1]) : new Date();
+        const lastKnownNoon = new Date(
+            lastKnownRaw.getFullYear(),
+            lastKnownRaw.getMonth(),
+            lastKnownRaw.getDate(),
+            12, 0, 0
+        );
+
+        if (forecastOptions.useValuesAsDayIntervals) {
+            // For Shedding: each forecasted Y-value IS the exact number of days until that shed date
+            let cumulativeDays = 0;
+            for (let i = 0; i < projectedValues.length; i++) {
+                cumulativeDays += projectedValues[i];
+                const nextDate = new Date(
+                    lastKnownNoon.getFullYear(),
+                    lastKnownNoon.getMonth(),
+                    lastKnownNoon.getDate() + Math.round(cumulativeDays),
+                    12, 0, 0
+                );
+                labels.push(nextDate.toISOString());
+            }
         } else {
-            avgIntervalMs = 7 * 24 * 60 * 60 * 1000;
+            for (let i = 1; i <= projectedValues.length; i++) {
+                const nextDate = new Date(lastKnownNoon.getTime() + (avgIntervalMs * i));
+                labels.push(nextDate.toISOString());
+            }
         }
 
-        const lastKnownDateObj = parsedDates.length > 0 ? new Date(parsedDates[parsedDates.length - 1]) : new Date();
-
-        for (let i = 1; i <= forecast.values.length; i++) {
-            const nextDate = new Date(lastKnownDateObj.getTime() + (avgIntervalMs * i));
-            labels.push(nextDate.toISOString());
-        }
-        
         forecastValues.push(realValues[realValues.length - 1]);
-        forecastValues.push(...forecast.values);
-        paddedRealValues.push(...new Array(forecast.values.length).fill(null));
+        forecastValues.push(...projectedValues);
+        paddedRealValues.push(...new Array(projectedValues.length).fill(null));
     }
 
     const dynamicLabel = forecast.method ? `${labelString} [AI:${forecast.method}]` : labelString;
