@@ -1894,13 +1894,51 @@ async function sendDeviceConfig() {
         return gradient;
     }
 
-function generateForecast(dataArray, numPredictions = 2) {
-    // FIX: Changed 'type' to 'method' so the label consistently picks it up instead of vanishing
-    if (dataArray.length < 3) return { values: [], method: 'Insufficient Data' }; 
+function generateForecast(dataArray, numPredictions = 2, options = {}) {
+    if (dataArray.length < 3) return { values: [], method: 'Insufficient Data' };
 
+    const { monotonicIncreasing = false } = options;
     const n = dataArray.length;
+
+    // --- MONOTONIC GROWTH MODE (Length / Height: anchored & non-decreasing) ---
+    if (monotonicIncreasing) {
+        let sumW = 0, sumWX = 0, sumWY = 0;
+        for (let i = 0; i < n; i++) {
+            const w = i + 1; // Linear recency weight: recent growth matters more
+            sumW += w;
+            sumWX += w * i;
+            sumWY += w * dataArray[i];
+        }
+
+        const meanX = sumWX / sumW;
+        const meanY = sumWY / sumW;
+
+        let num = 0, den = 0;
+        for (let i = 0; i < n; i++) {
+            const w = i + 1;
+            const dx = i - meanX;
+            num += w * dx * (dataArray[i] - meanY);
+            den += w * dx * dx;
+        }
+
+        const rawSlope = den === 0 ? 0 : num / den;
+        const growthSlope = Math.max(0, rawSlope); // Never allow a negative growth rate
+        const baseline = Math.max(...dataArray);   // Anchor at or above every recorded value
+
+        const predictions = [];
+        for (let i = 1; i <= numPredictions; i++) {
+            predictions.push(+(baseline + growthSlope * i).toFixed(1));
+        }
+
+        return {
+            values: predictions,
+            method: growthSlope > 0 ? 'Growth Trend (Anchored)' : 'Plateau (Anchored)'
+        };
+    }
+
+    // --- STANDARD BIDIRECTIONAL MODE (Feeding / Weight / Shedding) ---
     let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
-    
+
     for (let i = 0; i < n; i++) {
         sumX += i;
         sumY += dataArray[i];
@@ -1942,7 +1980,7 @@ function generateForecast(dataArray, numPredictions = 2) {
             st = alpha * dataArray[i] + (1 - alpha) * st;
         }
         for (let i = 0; i < numPredictions; i++) {
-            predictions.push(+(st).toFixed(1)); 
+            predictions.push(+(st).toFixed(1));
         }
     }
 
@@ -2083,38 +2121,37 @@ function renderLength(events, color) {
     const canvas = document.getElementById('lengthChart');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
-    const data = events.filter(e => e[2] === "Length");
+    const data = events
+        .filter(e => e[2] === "Length")
+        .sort((a, b) => parseSafeLocalDate(a[1]) - parseSafeLocalDate(b[1]));
     
     if(lengthChart) lengthChart.destroy();
-    lengthChart = new Chart(ctx, buildForecastChartConfig('Length (cm)', data, color, ctx));
+    lengthChart = new Chart(ctx, buildForecastChartConfig('Length (cm)', data, color, ctx, { monotonicIncreasing: true }));
 }
 
 function renderHeigth(events, color) {
     const canvas = document.getElementById('heightChart');
     if(!canvas) return;
     const ctx = canvas.getContext('2d');
-    const data = events.filter(e => e[2] === "Height");
+    const data = events
+        .filter(e => e[2] === "Height")
+        .sort((a, b) => parseSafeLocalDate(a[1]) - parseSafeLocalDate(b[1]));
     
     if(heightChart) heightChart.destroy();
-    heightChart = new Chart(ctx, buildForecastChartConfig('Height (cm)', data, color, ctx));
+    heightChart = new Chart(ctx, buildForecastChartConfig('Height (cm)', data, color, ctx, { monotonicIncreasing: true }));
 }
 
-function buildForecastChartConfig(labelString, dataArray, color, ctx) {
+function buildForecastChartConfig(labelString, dataArray, color, ctx, forecastOptions = {}) {
     const labels = dataArray.map(e => e[1]);
     const realValues = dataArray.map(e => parseFloat(e[3]));
     
-    const forecast = generateForecast(realValues, 2); 
+    const forecast = generateForecast(realValues, 2, forecastOptions);
     
     const paddedRealValues = [...realValues];
-    
-    // FIX: Prevents "Invalid array length" (Array(-1)) crash when a specific BioData type has 0 records
-    const forecastValues = new Array(Math.max(0, realValues.length - 1)).fill(null); 
+    const forecastValues = new Array(Math.max(0, realValues.length - 1)).fill(null);
     
     if (realValues.length > 0) {
-        // Calculate the average historical interval to project future dates
         let avgIntervalMs = 0;
-        
-        // Parse and sort dates to avoid negative intervals in case of messy data
         let parsedDates = labels.map(l => new Date(l).getTime()).filter(t => !isNaN(t));
         
         if (parsedDates.length >= 2) {
@@ -2122,24 +2159,21 @@ function buildForecastChartConfig(labelString, dataArray, color, ctx) {
             const firstDate = parsedDates[0];
             const lastDate = parsedDates[parsedDates.length - 1];
             avgIntervalMs = (lastDate - firstDate) / (parsedDates.length - 1);
-            
-            // Force minimum of 1 day (86400000ms) so projected dates don't stack
             if (avgIntervalMs < 86400000) avgIntervalMs = 86400000;
         } else {
-            avgIntervalMs = 7 * 24 * 60 * 60 * 1000; // Default to 7 days
+            avgIntervalMs = 7 * 24 * 60 * 60 * 1000;
         }
 
         const lastKnownDateObj = parsedDates.length > 0 ? new Date(parsedDates[parsedDates.length - 1]) : new Date();
 
-        // Generate mathematical future dates explicitly as ISO strings
         for (let i = 1; i <= forecast.values.length; i++) {
             const nextDate = new Date(lastKnownDateObj.getTime() + (avgIntervalMs * i));
             labels.push(nextDate.toISOString());
         }
         
-        forecastValues.push(realValues[realValues.length - 1]); 
+        forecastValues.push(realValues[realValues.length - 1]);
         forecastValues.push(...forecast.values);
-        paddedRealValues.push(...new Array(forecast.values.length).fill(null)); 
+        paddedRealValues.push(...new Array(forecast.values.length).fill(null));
     }
 
     const dynamicLabel = forecast.method ? `${labelString} [AI:${forecast.method}]` : labelString;
@@ -2152,7 +2186,7 @@ function buildForecastChartConfig(labelString, dataArray, color, ctx) {
                 {
                     label: dynamicLabel,
                     data: paddedRealValues,
-                    borderColor: color, 
+                    borderColor: color,
                     fill: true,
                     backgroundColor: getGradient(ctx, color),
                     tension: 0.4
@@ -2160,15 +2194,15 @@ function buildForecastChartConfig(labelString, dataArray, color, ctx) {
                 {
                     label: 'Forecast',
                     data: forecastValues,
-                    borderColor: '#ff5f5f', 
-                    borderDash: [5, 5], 
+                    borderColor: '#ff5f5f',
+                    borderDash: [5, 5],
                     fill: false,
                     tension: 0.4,
-                    pointBackgroundColor: '#ff5f5f' 
+                    pointBackgroundColor: '#ff5f5f'
                 }
             ]
         },
-        options: commonOptions() 
+        options: commonOptions()
     };
 }
 
