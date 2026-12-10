@@ -125,7 +125,7 @@
             align-items: center;
             justify-content: center;
             gap: 50px;
-            max-width: 1500px; /* INCREASED from 1400px for a wider visual span */
+            max-width: 1500px;
             margin: 0 auto;
             padding: 120px 20px 60px 20px; 
             min-height: 100vh;
@@ -147,7 +147,7 @@
         .tc-icon-ring img {width: 100%;height: 100%;object-fit: contain;}
         .tc-icon-ring i {font-size: 3rem;color: var(--accent-light);}
         
-        /* STANDARD CARD SIZING (For TerraConnect's 3 items to fit in 1 screen) */
+        /* STANDARD CARD SIZING */
         .tc-card {
             display: flex;
             background: rgba(30, 30, 30, 0.4);
@@ -172,24 +172,43 @@
             flex-shrink: 0;
         }
         
-        /* HERO CARD SIZING (For single massive items like GenomaConnect SVG) */
+        /* HERO CARD SIZING (For single massive items like GenomaConnect & TerraConnect SVGs) */
         .tc-card.hero-card {
-            height: 520px; 
+            height: 540px; 
         }
         .tc-card.hero-card .tc-card-img {
-            width: 600px; /* Massively expanded image container */
-            padding: 30px;
+            width: 62%;
+            max-width: 650px;
+            min-width: 440px;
+            padding: 24px;
         }
         .tc-card.hero-card .tc-card-content {
-            padding: 50px; /* More breathing room for text */
+            padding: 40px 42px;
         }
         .tc-card.hero-card .tc-card-content h3 {
-            font-size: 1.6rem;
-            margin-bottom: 25px;
+            font-size: 1.55rem;
+            margin-bottom: 20px;
         }
         .tc-card.hero-card .tc-card-content p {
-            font-size: 1.05rem;
-            line-height: 1.8;
+            font-size: 0.98rem;
+            line-height: 1.75;
+        }
+
+        .tc-hw-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 22px;
+        }
+        .tc-hw-tag {
+            font-size: 0.72rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--accent-light);
+            background: rgba(209, 179, 139, 0.08);
+            border: 1px solid rgba(209, 179, 139, 0.3);
+            padding: 5px 10px;
+            border-radius: 3px;
         }
 
         .tc-card-img img {width: 100%;height: 100%;object-fit: contain;}
@@ -229,11 +248,12 @@
             .tc-brand-col { width: 100%; margin-bottom: 20px; }
             .tc-brand-emblem { width: 180px; height: 180px; }
             .tc-product-row { flex-direction: column; align-items: center; text-align: center; gap: 20px; }
-            .tc-card { flex-direction: column; width: 100%; max-width: 700px; height: auto; }
+            .tc-card { flex-direction: column; width: 100%; max-width: 760px; height: auto; }
             .tc-card-img { width: 100%; height: 300px; border-bottom: 1px solid rgba(255,255,255,0.1); padding: 30px; }
             
             .tc-card.hero-card { height: auto; }
-            .tc-card.hero-card .tc-card-img { width: 100%; height: 450px; }
+            .tc-card.hero-card .tc-card-img { width: 100%; min-width: 0; max-width: none; height: 460px; }
+            .tc-hw-tags { justify-content: center; }
         }
 
         /* Prevents snap locking if screen height is unusually short */
@@ -246,6 +266,7 @@
             .footer-links-grid { grid-template-columns: 1fr; } 
             .side-panel { width: 85%; right: -100%; }
             .cursor-dot, .cursor-outline { display: none; } * { cursor: auto; } 
+            .tc-card.hero-card .tc-card-img { height: 320px; padding: 12px; }
         }
 
         /* ----- OBLITERAR TOTALMENTE A UI DO GOOGLE TRANSLATE ----- */
@@ -299,7 +320,6 @@
         <a href="index.html#analytics-section" class="panel-link">Public Analytics <i class="fas fa-chevron-right"></i></a>
         
         <div class="panel-category" style="margin-top: 30px;">Technological Solutions</div>
-        <!-- Note: Navigation order updated to match layout -->
         <a href="#genomaconnect-section" class="panel-link">GenomaConnect Initiative <i class="fas fa-chevron-right"></i></a>
         <a href="#terraconnect-section" class="panel-link">TerraConnect Technologies <i class="fas fa-chevron-right"></i></a>
         <a href="#farmconnect-section" class="panel-link">FarmConnect Architecture <i class="fas fa-chevron-right"></i></a>
@@ -480,7 +500,7 @@
 
 
 <!-- ========================================================= -->
-<!-- 2. TERRACONNECT TECHNOLOGIES SHOWCASE                     -->
+<!-- 2. TERRACONNECT TECHNOLOGIES SHOWCASE (ANIMATED SVG)      -->
 <!-- ========================================================= -->
 <div class="tc-showcase-container" id="terraconnect-section">
     
@@ -498,58 +518,241 @@
         <div class="tc-bracket"></div>
     </div>
 
-    <!-- RIGHT: Products List -->
+    <!-- RIGHT: Unified TerraConnect System Architecture (Hero Card) -->
     <div class="tc-products-col">
-        
-        <!-- ROW 1: Jörmungandr -->
         <div class="tc-product-row">
             <div class="tc-icon-ring">
-                <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LOGOS%20OROBORO_NO_BKGRD---accent.png" alt="Jörmungandr Icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <i class="fas fa-wave-square" style="display: none;"></i> 
+                <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LOGOS%20OROBORO_NO_BKGRD---accent.png" alt="TerraConnect Core Icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                <i class="fas fa-microchip" style="display: none;"></i>
             </div>
-            <div class="tc-card">
-                <div class="tc-card-img">
-                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/MS1_AU.png" alt="Jörmungandr Render" onerror="this.style.display='none';">
-                </div>
-                <div class="tc-card-content">
-                    <h3>Jörmungandr (MS-1) | Actuator (AUnit)</h3>
-                    <p>The core brain of your terrarium. Monitors ambient air temperature, humidity and CO2 concentration, soil humidity and water reservoir level on-time. Wi-Fi enabled.</p>
-                </div>
-            </div>
-        </div>
 
-        <!-- ROW 2: Remote Sensor Unit -->
-        <div class="tc-product-row">
-            <div class="tc-icon-ring">
-                <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/LEAF_LOGO---accent.png" alt="Plant Icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <i class="fas fa-seedling" style="display: none;"></i> 
-            </div>
-            <div class="tc-card">
-                <div class="tc-card-img">
-                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/RS-removebg-preview.png" alt="Remote Sensor Unit Render" onerror="this.style.display='none';">
-                </div>
-                <div class="tc-card-content">
-                    <h3>Remote Sensor Unit (RS-1)</h3>
-                    <p>Perfect for establishing thermal gradients. Place this to track localized air temperature and humidity, and Soil humidity.</p>
-                </div>
-            </div>
-        </div>
+            <a href="https://aiterraconnect.com.br/authentication.html" class="tc-card hero-card">
+                <div class="tc-card-img" style="background-color: #050505; position: relative;">
 
-        <!-- ROW 3: Fenrir -->
-        <div class="tc-product-row">
-            <div class="tc-icon-ring">
-                <img src="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/WOLF1_NO_BACKGROUND---accent.png" alt="Wolf Icon" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-                <i class="fas fa-paw" style="display: none;"></i>
-            </div>
-            <div class="tc-card">
-                <div class="tc-card-img">
-                    <img src="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/2-removebg-preview.png" alt="Fenrir Render" onerror="this.style.display='none';">
+                    <!-- Embedded Dynamic TerraConnect Architecture SVG -->
+                    <style>
+                        .tc-arch-svg { width: 100%; height: 100%; display: block; font-family: 'Courier New', Courier, monospace; pointer-events: none; }
+                        .tc-group-box { fill: rgba(255, 255, 255, 0.025); stroke: #2c2f36; stroke-width: 1.5; stroke-dasharray: 6 4; rx: 8; }
+                        .tc-group-box.accent { stroke: rgba(209, 179, 139, 0.4); }
+                        .tc-group-label { fill: #d1b38b; font-size: 12px; font-weight: bold; letter-spacing: 2px; text-anchor: middle; dominant-baseline: middle; }
+                        .tc-node-box { fill: #0a0c10; stroke: #444; stroke-width: 1.8; rx: 6; transition: stroke 0.4s ease, filter 0.4s ease; }
+                        .tc-node-box.glow { stroke: #ffffff; stroke-width: 2; filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.35)); }
+                        .tc-node-box.accent-glow { stroke: #d1b38b; stroke-width: 2; filter: drop-shadow(0 0 6px rgba(209, 179, 139, 0.45)); }
+                        .tc-node-title { fill: #f4e9d8; font-size: 15px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; }
+                        .tc-node-sub { fill: #8c929e; font-size: 11px; text-anchor: middle; dominant-baseline: middle; }
+                        .tc-live-val { fill: #ffffff; font-size: 13px; font-weight: bold; text-anchor: middle; dominant-baseline: middle; transition: opacity 0.35s ease; }
+                        .tc-live-val.gold { fill: #d1b38b; }
+                        .tc-wire-bg { fill: none; stroke: #2b2e35; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+                        .tc-wire-telemetry { fill: none; stroke: #ffffff; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 8 18; animation: tcFlowFwd 1.5s linear infinite; filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.8)); }
+                        .tc-wire-control { fill: none; stroke: #d1b38b; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 8 18; animation: tcFlowFwd 1.8s linear infinite; filter: drop-shadow(0 0 3px rgba(209, 179, 139, 0.85)); }
+                        .tc-wire-control-rev { fill: none; stroke: #d1b38b; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 8 18; animation: tcFlowRev 1.8s linear infinite; filter: drop-shadow(0 0 3px rgba(209, 179, 139, 0.85)); }
+                        @keyframes tcFlowFwd { to { stroke-dashoffset: -26; } }
+                        @keyframes tcFlowRev { to { stroke-dashoffset: 26; } }
+                        .tc-fade { transition: opacity 0.35s ease-in-out; }
+                        .tc-fade-out { opacity: 0.15; }
+                    </style>
+
+                    <svg class="tc-arch-svg" viewBox="0 0 880 540" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+                        <!-- =============================================== -->
+                        <!-- LAYER 1: SENSORS & EDGE UNITS (DATA CREATION)   -->
+                        <!-- =============================================== -->
+                        <rect x="25" y="14" width="830" height="130" class="tc-group-box" />
+                        <text x="440" y="30" class="tc-group-label">SENSORS &amp; EDGE NODES // DATA CREATION</text>
+
+                        <!-- Sensor 1: Air Temp & Humidity -->
+                        <rect x="40" y="42" width="185" height="88" class="tc-node-box" />
+                        <text x="132" y="64" class="tc-node-title">AIR CLIMATE</text>
+                        <text x="132" y="83" class="tc-node-sub">TEMP &amp; HUMIDITY</text>
+                        <text id="tc-val-climate" x="132" y="108" class="tc-live-val tc-fade">29.4°C | 68%</text>
+
+                        <!-- Sensor 2: CO2 & Light -->
+                        <rect x="238" y="42" width="185" height="88" class="tc-node-box" />
+                        <text x="330" y="64" class="tc-node-title">AIR &amp; LIGHT</text>
+                        <text x="330" y="83" class="tc-node-sub">CO₂ &amp; LUX / WATER</text>
+                        <text id="tc-val-co2" x="330" y="108" class="tc-live-val tc-fade">620 ppm | 840 lx</text>
+
+                        <!-- Sensor 3: Real RS-1 Hardware Node -->
+                        <rect x="436" y="42" width="204" height="88" class="tc-node-box" />
+                        <image href="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/RS-removebg-preview.png" x="443" y="48" width="58" height="76" preserveAspectRatio="xMidYMid meet" />
+                        <text x="568" y="64" class="tc-node-title">RS-1 UNIT</text>
+                        <text x="568" y="83" class="tc-node-sub">SOIL &amp; GRADIENT</text>
+                        <text id="tc-val-rs1" x="568" y="108" class="tc-live-val tc-fade">26.1°C | 46%</text>
+
+                        <!-- Sensor 4: Real W-1 Fenrir Hardware Node -->
+                        <rect x="653" y="42" width="187" height="88" class="tc-node-box" />
+                        <image href="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/2-removebg-preview.png" x="660" y="50" width="54" height="72" preserveAspectRatio="xMidYMid meet" />
+                        <text x="774" y="64" class="tc-node-title">FENRIR W-1</text>
+                        <text x="774" y="83" class="tc-node-sub">ACTIVITY &amp; SOS</text>
+                        <text id="tc-val-w1" x="774" y="108" class="tc-live-val gold tc-fade">LINK ACTIVE</text>
+
+                        <!-- =============================================== -->
+                        <!-- TELEMETRY BUS: SENSORS -> MS-1 CONTROLLER       -->
+                        <!-- =============================================== -->
+                        <path class="tc-wire-bg" d="M 132,130 L 132,162 L 746,162 L 746,130 M 330,130 L 330,162 M 538,130 L 538,162 M 210,162 L 210,188" />
+                        <path class="tc-wire-telemetry" d="M 132,130 L 132,162 L 210,162 L 210,188" />
+                        <path class="tc-wire-telemetry" d="M 330,130 L 330,162 L 210,162 L 210,188" />
+                        <path class="tc-wire-telemetry" d="M 538,130 L 538,162 L 210,162 L 210,188" />
+                        <path class="tc-wire-telemetry" d="M 746,130 L 746,162 L 210,162 L 210,188" />
+
+                        <!-- =============================================== -->
+                        <!-- LAYER 2: CONTROLLER <-> GATEWAY <-> CLOUD       -->
+                        <!-- =============================================== -->
+                        <!-- Bi-directional MS-1 <-> IoT Gateway -->
+                        <path class="tc-wire-bg" d="M 395,238 L 465,238 M 395,254 L 465,254" />
+                        <path class="tc-wire-telemetry" d="M 395,238 L 465,238" />
+                        <path class="tc-wire-control-rev" d="M 395,254 L 465,254" />
+
+                        <!-- Bi-directional IoT Gateway <-> Cloud Platform -->
+                        <path class="tc-wire-bg" d="M 630,238 L 695,238 M 630,254 L 695,254" />
+                        <path class="tc-wire-telemetry" d="M 630,238 L 695,238" />
+                        <path class="tc-wire-control-rev" d="M 630,254 L 695,254" />
+
+                        <!-- Bi-directional Cloud Platform <-> Web/Mobile Portal -->
+                        <path class="tc-wire-bg" d="M 765,304 L 765,348 M 785,304 L 785,348" />
+                        <path class="tc-wire-telemetry" d="M 765,304 L 765,348" />
+                        <path class="tc-wire-control-rev" d="M 785,304 L 785,348" />
+
+                        <!-- Actuator Command Bus: MS-1 -> 3 Relay Actuators -->
+                        <path class="tc-wire-bg" d="M 210,304 L 210,328 M 93,362 L 93,328 L 337,328 L 337,362 M 215,328 L 215,362" />
+                        <path class="tc-wire-control" d="M 210,304 L 210,328 L 93,328 L 93,362" />
+                        <path class="tc-wire-control" d="M 210,304 L 210,328 L 215,328 L 215,362" />
+                        <path class="tc-wire-control" d="M 210,304 L 210,328 L 337,328 L 337,362" />
+
+                        <!-- MS-1 Controller + AUnit (Real Hardware Image) -->
+                        <rect x="25" y="188" width="370" height="116" class="tc-node-box glow" />
+                        <image href="https://raw.githubusercontent.com/ashuhda-tech/WorldConnect_Technologies/main/assets/IMAGE/HARDWARE/MS1_AU.png" x="36" y="196" width="122" height="100" preserveAspectRatio="xMidYMid meet" />
+                        <text x="275" y="218" class="tc-node-title" style="font-size: 16px;">TERRARIUM CONTROLLER</text>
+                        <text x="275" y="242" class="tc-live-val gold">JÖRMUNGANDR MS-1 + AUNIT</text>
+                        <text x="275" y="266" class="tc-node-sub">ESP32 • DATA COLLECTION</text>
+                        <text x="275" y="284" class="tc-node-sub">4-CH RELAY AUTOMATION</text>
+
+                        <!-- IoT Gateway -->
+                        <rect x="465" y="196" width="165" height="100" class="tc-node-box" />
+                        <g stroke="#d1b38b" stroke-width="1.8" fill="none" stroke-linecap="round">
+                            <path d="M 538,224 A 14,14 0 0 1 557,224" />
+                            <path d="M 533,218 A 21,21 0 0 1 562,218" />
+                            <circle cx="547.5" cy="231" r="2.5" fill="#ffffff" stroke="none" />
+                        </g>
+                        <text x="547.5" y="256" class="tc-node-title">IoT GATEWAY</text>
+                        <text x="547.5" y="276" class="tc-node-sub">LoRa 915MHz / Wi-Fi</text>
+
+                        <!-- Cloud Platform -->
+                        <rect x="695" y="196" width="160" height="100" class="tc-node-box accent-glow" />
+                        <g stroke="#d1b38b" stroke-width="1.8" fill="none" stroke-linejoin="round">
+                            <path d="M 761,231 L 789,231 C 794,231 797,227 797,223 C 797,219 794,216 789,216 C 788,210 782,206 775,206 C 769,206 764,210 763,215 C 758,215 755,219 755,223 C 755,228 758,231 761,231 Z" />
+                        </g>
+                        <text x="775" y="256" class="tc-node-title">CLOUD CORE</text>
+                        <text x="775" y="276" class="tc-node-sub">STORAGE &amp; AI ENGINE</text>
+
+                        <!-- =============================================== -->
+                        <!-- LAYER 3A: ACTUATORS (AUTOMATED CONTROL)         -->
+                        <!-- =============================================== -->
+                        <rect x="25" y="348" width="380" height="174" class="tc-group-box accent" />
+
+                        <rect id="tc-act-climate" x="38" y="362" width="110" height="114" class="tc-node-box accent-glow" />
+                        <text x="93" y="396" class="tc-node-title" style="font-size: 14px;">CLIMATE</text>
+                        <text x="93" y="416" class="tc-node-sub">CONTROL</text>
+                        <text id="tc-act-climate-st" x="93" y="448" class="tc-live-val gold">ACTIVE</text>
+
+                        <rect id="tc-act-light" x="160" y="362" width="110" height="114" class="tc-node-box" />
+                        <text x="215" y="396" class="tc-node-title" style="font-size: 14px;">LIGHTING</text>
+                        <text x="215" y="416" class="tc-node-sub">SYSTEM</text>
+                        <text id="tc-act-light-st" x="215" y="448" class="tc-live-val">STANDBY</text>
+
+                        <rect id="tc-act-mist" x="282" y="362" width="110" height="114" class="tc-node-box" />
+                        <text x="337" y="396" class="tc-node-title" style="font-size: 14px;">MISTING</text>
+                        <text x="337" y="416" class="tc-node-sub">SYSTEM</text>
+                        <text id="tc-act-mist-st" x="337" y="448" class="tc-live-val">STANDBY</text>
+
+                        <text x="215" y="502" class="tc-group-label">ACTUATORS // RELAY MODULE</text>
+
+                        <!-- =============================================== -->
+                        <!-- LAYER 3B: WEB & MOBILE PORTAL (USER FLOW)       -->
+                        <!-- =============================================== -->
+                        <rect x="435" y="348" width="420" height="174" class="tc-group-box" />
+
+                        <rect x="448" y="362" width="190" height="52" class="tc-node-box" />
+                        <text x="543" y="382" class="tc-node-title" style="font-size: 13px;">SPECIES CATALOG</text>
+                        <text x="543" y="400" class="tc-node-sub">ENV. BASELINES</text>
+
+                        <rect x="652" y="362" width="190" height="52" class="tc-node-box" />
+                        <text x="747" y="382" class="tc-node-title" style="font-size: 13px;">LIVE HISTOGRAMS</text>
+                        <text x="747" y="400" class="tc-node-sub">TELEMETRY &amp; TRENDS</text>
+
+                        <rect x="448" y="424" width="190" height="52" class="tc-node-box" />
+                        <text x="543" y="444" class="tc-node-title" style="font-size: 13px;">ALERTS &amp; SETUPS</text>
+                        <text x="543" y="462" class="tc-node-sub">REMOTE THRESHOLDS</text>
+
+                        <rect x="652" y="424" width="190" height="52" class="tc-node-box" />
+                        <text x="747" y="444" class="tc-node-title" style="font-size: 13px;">FEED &amp; SHED LOG</text>
+                        <text x="747" y="462" class="tc-node-sub">BIODATA &amp; AI INSIGHTS</text>
+
+                        <text x="645" y="502" class="tc-group-label">WEB &amp; MOBILE PORTAL // USER ACTIVE FLOW</text>
+                    </svg>
+
+                    <script>
+                        (function() {
+                            const frames = [
+                                { climate: "29.4°C | 68%", co2: "620 ppm | 840 lx", rs1: "26.1°C | 46%", w1: "LINK ACTIVE", activeAct: 0 },
+                                { climate: "30.1°C | 64%", co2: "590 ppm | 1040 lx", rs1: "26.5°C | 44%", w1: "CLICKER RDY", activeAct: 1 },
+                                { climate: "28.8°C | 74%", co2: "645 ppm | 760 lx", rs1: "25.8°C | 52%", w1: "SAFE ZONE", activeAct: 2 }
+                            ];
+
+                            const elClimate = document.getElementById('tc-val-climate');
+                            const elCo2 = document.getElementById('tc-val-co2');
+                            const elRs1 = document.getElementById('tc-val-rs1');
+                            const elW1 = document.getElementById('tc-val-w1');
+
+                            const actuators = [
+                                { box: document.getElementById('tc-act-climate'), st: document.getElementById('tc-act-climate-st') },
+                                { box: document.getElementById('tc-act-light'),   st: document.getElementById('tc-act-light-st') },
+                                { box: document.getElementById('tc-act-mist'),    st: document.getElementById('tc-act-mist-st') }
+                            ];
+
+                            let fIdx = 0;
+                            setInterval(() => {
+                                [elClimate, elCo2, elRs1, elW1].forEach(el => el && el.classList.add('tc-fade-out'));
+
+                                setTimeout(() => {
+                                    fIdx = (fIdx + 1) % frames.length;
+                                    const cur = frames[fIdx];
+
+                                    if (elClimate) elClimate.textContent = cur.climate;
+                                    if (elCo2) elCo2.textContent = cur.co2;
+                                    if (elRs1) elRs1.textContent = cur.rs1;
+                                    if (elW1) elW1.textContent = cur.w1;
+
+                                    actuators.forEach((act, i) => {
+                                        if (!act.box || !act.st) return;
+                                        if (i === cur.activeAct) {
+                                            act.box.classList.add('accent-glow');
+                                            act.st.textContent = "ACTIVE";
+                                            act.st.classList.add('gold');
+                                        } else {
+                                            act.box.classList.remove('accent-glow');
+                                            act.st.textContent = "STANDBY";
+                                            act.st.classList.remove('gold');
+                                        }
+                                    });
+
+                                    [elClimate, elCo2, elRs1, elW1].forEach(el => el && el.classList.remove('tc-fade-out'));
+                                }, 350);
+                            }, 3200);
+                        })();
+                    </script>
                 </div>
+
                 <div class="tc-card-content">
-                    <h3>Fenrir (W-1)</h3>
-                    <p>Training sound clickers, LEDs with exercise monitoring and safety feature for lost and runway Pet.</p>
+                    <h3>TerraConnect | Smart Habitat Ecosystem</h3>
+                    <p>An open-source IoT telemetry and automation loop connecting micro-ecosystem sensors, relay actuators, cloud analytics, and live pet-care dashboards in real time.</p>
+                    <div class="tc-hw-tags">
+                        <span class="tc-hw-tag">Jörmungandr (MS-1)</span>
+                        <span class="tc-hw-tag">Actuator (AUnit)</span>
+                        <span class="tc-hw-tag">Remote Sensor (RS-1)</span>
+                        <span class="tc-hw-tag">Fenrir (W-1)</span>
+                    </div>
                 </div>
-            </div>
+            </a>
         </div>
     </div>
 </div>
