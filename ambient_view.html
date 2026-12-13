@@ -3385,6 +3385,7 @@ async function updateVetMap(vetLocationsArray, gpsData = null) {
             }
             
             renderEducationalCards();
+            await syncSosStateFromCloud();
         } catch(e) {
             console.error("Failed to load educational commands:", e);
         }
@@ -3903,79 +3904,151 @@ function applySpeciesGuidance() {
         }, delayMs);
     }
 
-    // --- SEND HARDWARE SIGNAL ---
-    function triggerWalkSensorBuzzer(cmd) {
-        if (!walkSensorIp || walkSensorIp === "---" || walkSensorIp.trim() === "") {
-            console.log("No local IP configured for WalkSensor.");
-            return;
+// --- SYNC SOS BUTTON UI WITH CLOUD STATE ON PAGE LOAD ---
+    function updateSosButtonUI(active) {
+        const btn = document.getElementById('sosButton');
+        if (!btn) return;
+        isSosActive = !!active;
+        if (isSosActive) {
+            btn.classList.add('sos-active');
+            btn.innerHTML = '<i class="fas fa-broadcast-tower"></i> SOS ACTIVE - TRANSMITTING...';
+        } else {
+            btn.classList.remove('sos-active');
+            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> TRIGGER EMERGENCY SOS';
         }
-        
-        // Sends a silent, no-cors background request to the device (e.g., http://192.168.1.50/sit)
-        const url = `http://${walkSensorIp.trim()}/${cmd}`;
+    }
+
+    async function syncSosStateFromCloud() {
+        if (!EDU_SCRIPT_URL || !currentPageId || !loggedUser?.userID) return;
+        try {
+            const url = `${EDU_SCRIPT_URL}?action=get_sos_state&userID=${encodeURIComponent(loggedUser.userID)}&pageID=${encodeURIComponent(currentPageId)}${authParams}`;
+            const res = await fetch(url);
+            const json = await res.json();
+            if (json.status === "success") {
+                updateSosButtonUI(json.sosActive);
+            }
+        } catch (e) {
+            console.warn("[SOS Sync] Could not fetch initial SOS state:", e);
+        }
+    }
+
+    // --- SEND HARDWARE SIGNAL (CLOUD QUEUE + OPTIONAL LOCAL HTTP FAST-PATH) ---
+    function triggerWalkSensorLocalHttp(endpointWithQuery) {
+        // Avoid browser Mixed Content blocking when dashboard runs on HTTPS
+        if (window.location.protocol !== 'http:') return;
+        if (!walkSensorIp || walkSensorIp === "---" || walkSensorIp.trim() === "") return;
+
+        const url = `http://${walkSensorIp.trim()}/${endpointWithQuery}`;
         fetch(url, { method: 'GET', mode: 'no-cors' })
             .catch(e => console.warn("WalkSensor unreachable on local network.", e));
     }
 
-    function toggleSOS() {
-        const btn = document.getElementById('sosButton');
-        isSosActive = !isSosActive; // Flip the state
-    
-        if (isSosActive) {
-            // Activate UI Blink and send ON command
-            btn.classList.add('sos-active');
-            btn.innerHTML = '<i class="fas fa-broadcast-tower"></i> SOS ACTIVE - TRANSMITTING...';
-            triggerWalkSensorBuzzer('sos_on');
-        } else {
-            // Deactivate UI Blink and send OFF command
-            btn.classList.remove('sos-active');
-            btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> TRIGGER EMERGENCY SOS';
-            triggerWalkSensorBuzzer('sos_off');
+    async function sendHardwareCloudCommand(payload) {
+        if (!EDU_SCRIPT_URL || !currentPageId || !loggedUser?.userID) {
+            console.warn("[CMD Cloud] Missing EDU_SCRIPT_URL, pageID, or logged user.");
+            return false;
+        }
+        try {
+            const response = await fetch(EDU_SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({
+                    ...payload,
+                    pageID: currentPageId,
+                    userID: loggedUser.userID,
+                    authToken: loggedUser.authToken,
+                    appSource: window.location.origin
+                })
+            });
+            const json = await response.json();
+            if (json.status === "success") {
+                console.log("[CMD Cloud] Dispatched:", json.message);
+                return true;
+            } else {
+                console.error("[CMD Cloud] Rejected:", json.message);
+                return false;
+            }
+        } catch (e) {
+            console.error("[CMD Cloud] Network error:", e);
+            return false;
         }
     }
 
-    // Master execution engine replacing playDogCommand / playBirdCommand
+    async function toggleSOS() {
+        const nextState = !isSosActive;
+        updateSosButtonUI(nextState);
+
+        // Local fast-path (if on http:// LAN)
+        triggerWalkSensorLocalHttp(nextState ? 'sos_on' : 'sos_off');
+
+        // Cloud command queue (works anywhere over HTTPS)
+        const ok = await sendHardwareCloudCommand({
+            action: "set_sos",
+            sosActive: nextState
+        });
+
+        if (!ok) {
+            // Revert UI if cloud update failed
+            updateSosButtonUI(!nextState);
+            alert("Failed to update Emergency SOS state on server. Check connection.");
+        }
+    }
+
+    // Master execution engine (plays browser audio + dispatches exact beep pattern to hardware)
     function executeDynamicCommand(index) {
         const cmdData = dynamicCommands[index];
-        if(!cmdData) return;
+        if (!cmdData) return;
 
         initAudio();
         window.speechSynthesis.cancel();
 
-        // Sanitize command string for the ESP32 endpoint (e.g., "Lay Down" -> "laydown")
-        const networkCmd = cmdData.Command.toLowerCase().replace(/[^a-z0-9]/g, '');
-        triggerWalkSensorBuzzer(networkCmd);
+        const actualName = document.getElementById('dynName').innerText;
+        const commandName = cmdData.Command ? cmdData.Command.replace(/Norberto/gi, actualName) : 'CMD';
 
         const useVoice = cmdData.VoiceCommand === 'T';
         const useBeep = cmdData.BeepCommand === 'T';
-        
-        const numBeeps = parseInt(cmdData.NumberOfBeep) || 0;
-        const beepDur = parseFloat(cmdData.BeepDuration) || 0.1;
+
+        const parsedBeeps = parseInt(cmdData.NumberOfBeep, 10) || 0;
+        // Fallback to 1 short beep if BeepCommand is 'T' but NumberOfBeep is blank in the sheet
+        const effectiveBeeps = useBeep ? (parsedBeeps > 0 ? parsedBeeps : 1) : 0;
+        const beepDur = parseFloat(cmdData.BeepDuration) || 0.2;
         const delayBetween = parseFloat(cmdData.DelayBetweenBeep) || 0;
+
+        const beepDurMs = Math.round(beepDur * 1000);
+        const delayBetweenMs = Math.round(delayBetween * 1000);
+        const cmdId = String(Date.now());
+
+        // 1. Dispatch to KenaiTrack via Cloud Queue (and optional local LAN fast-path)
+        const localQuery = `cmd?name=${encodeURIComponent(commandName)}&beeps=${effectiveBeeps}&dur=${beepDurMs}&delay=${delayBetweenMs}&id=${cmdId}`;
+        triggerWalkSensorLocalHttp(localQuery);
+
+        sendHardwareCloudCommand({
+            action: "send_command",
+            command: commandName,
+            numBeeps: effectiveBeeps,
+            beepDurMs: beepDurMs,
+            delayBetweenMs: delayBetweenMs,
+            commandId: cmdId
+        });
 
         let totalBeepTime = 0;
 
-        // 1. Process Beeps
-        if (useBeep && numBeeps > 0) {
-            for (let i = 0; i < numBeeps; i++) {
-                // Offset calculation includes the duration of previous beeps + delay
+        // 2. Process Local Browser Beeps
+        if (useBeep && effectiveBeeps > 0) {
+            for (let i = 0; i < effectiveBeeps; i++) {
                 let offset = i * (beepDur + delayBetween);
                 playClickSound(offset, beepDur);
                 totalBeepTime = offset + beepDur;
             }
         }
 
-        // 2. Process Voice Synthesis
+        // 3. Process Voice Synthesis
         if (useVoice && cmdData.VoiceSpeak) {
             const animalStr = String(cmdData.AnimalType || '').trim().toLowerCase();
             const pitch = (animalStr === 'parrot' || animalStr === 'bird') ? 1.2 : 1.0;
-            
-            // Fetch the animal name and replace "Norberto" for the TTS audio output
-            const actualName = document.getElementById('dynName').innerText;
             const finalVoiceSpeak = cmdData.VoiceSpeak.replace(/Norberto/gi, actualName);
-
-            // Wait for all beeps to finish before speaking, plus a 200ms natural buffer
             const speechDelayMs = (totalBeepTime > 0) ? (totalBeepTime * 1000) + 200 : 0;
-            
+
             speakCommand(finalVoiceSpeak, speechDelayMs, pitch);
         }
     }
