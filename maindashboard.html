@@ -19,6 +19,13 @@
     
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/terraconnect%20ICON_no%20bkgr.png">
     <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/terraconnect%20ICON_no%20bkgr.png">
+
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#d1b38b" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="TerraConnect" />
+    <link rel="apple-touch-icon" href="/assets/IMAGE/apple-touch-icon.png" />
     
     <meta property="og:type" content="website">
     <meta property="og:title" content="TerraConnect Technologies">
@@ -623,7 +630,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
 
         document.addEventListener('DOMContentLoaded', fetchGitHubVersion);
-    </script>
+    
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
+        console.error('Service worker registration failed:', err);
+      });
+    });
+  }
+</script>
 
     <div id="gh-version-flag" class="app-version-flag">
         <i class="fas fa-spinner fa-spin"></i> Fetching Build...
