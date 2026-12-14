@@ -15,7 +15,7 @@
     
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TerraConnect | Site Map - Tree Diagram</title>
+    <title>HARPIA WorldConnect | Live Site Map</title>
     
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/ashuhda-tech/TerraConnect_Technologies/main/assets/IMAGE/terraconnect_ICON_no_bkgr.png">
 
@@ -23,12 +23,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
+        @font-face {font-family: 'A760-Roman-Smc';src: url('A760-Roman-Smc Regular.ttf') format('truetype'); font-weight: normal;font-style: normal;}
+
         :root {
             --bg-color: #070b14;
             --card-bg: rgba(13, 17, 23, 0.85);
             --card-border: rgba(209, 179, 139, 0.3);
             --accent-dark: #d1b38b;
             --accent-light: #f4e9d8;
+            --accent-cyan: #74b9ff;
             --text-main: #f4e9d8;
             --text-muted: #9ca3af;
             --border-radius: 6px;
@@ -36,16 +39,15 @@
             --font-title: 'Cinzel', serif;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        * { box-sizing: border-box; margin: 0; padding: 0; cursor: none; }
         
         html { scroll-behavior: smooth; }
         
         body { background-color: var(--bg-color); color: var(--text-main); font-family: var(--font-standard); overflow-x: hidden; display: flex; flex-direction: column; min-height: 100vh; }
         
         /* ----- CUSTOM CURSOR ----- */
-        * { cursor: none; } 
-        .cursor-dot { width: 5px; height: 5px; background-color: var(--accent-light); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999999; pointer-events: none; }
-        .cursor-outline { width: 30px; height: 30px; border: 1px solid var(--accent-dark); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999998; pointer-events: none; transition: transform 0.2s ease-out, background-color 0.2s ease-out; }
+        .cursor-dot { width: 5px; height: 5px; background-color: var(--accent-light); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999999; pointer-events: none; will-change: transform, left, top; }
+        .cursor-outline { width: 30px; height: 30px; border: 1px solid var(--accent-dark); position: fixed; top: 0; left: 0; transform: translate(-50%, -50%); border-radius: 50%; z-index: 999998; pointer-events: none; transition: transform 0.2s ease-out, background-color 0.2s ease-out; will-change: transform, left, top; }
 
         @media (max-width: 768px) {
             .cursor-dot, .cursor-outline { display: none; } 
@@ -55,7 +57,7 @@
         /* ----- BACKGROUND VIDEO ----- */
         .video-bg-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -2; overflow: hidden; }
         .video-bg-container video { min-width: 100%; min-height: 100%; width: auto; height: auto; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); object-fit: cover; filter: brightness(0.25); }
-        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(7, 11, 20, 0.6) 0%, rgba(7, 11, 20, 0.9) 100%); z-index: -1; }
+        .video-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, rgba(7, 11, 20, 0.6) 0%, rgba(7, 11, 20, 0.92) 100%); z-index: -1; }
         
         /* ----- HEADER & MENU TOGGLE ----- */
         header { padding: 30px 50px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--card-border); background: rgba(10, 12, 16, 0.5); backdrop-filter: blur(10px); position: fixed; width: 100%; top: 0; z-index: 900; transition: background 0.3s; }
@@ -86,237 +88,405 @@
         .panel-link:hover i { opacity: 1; transform: translateX(0); }
 
         /* ========================================================= */
-        /* ------------- TRUE TREE DIAGRAM STRUCTURE --------------- */
+        /* -------- CIRCULAR REPOSITORY GRAPH SITEMAP UI ----------- */
         /* ========================================================= */
-        
+
         .sitemap-container {
             width: 100%;
-            max-width: 1300px;
+            max-width: 1280px;
             margin: 0 auto;
-            padding: 160px 20px 80px 20px;
+            padding: 145px 20px 80px 20px;
             flex-grow: 1;
-            overflow-x: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
         .sitemap-header {
             text-align: center;
-            margin-bottom: 60px;
+            margin-bottom: 28px;
         }
 
         .sitemap-header h2 {
             font-family: var(--font-title);
-            font-size: 2.5rem;
+            font-size: 2.3rem;
             color: var(--accent-light);
             letter-spacing: 4px;
             text-transform: uppercase;
             font-weight: normal;
-            margin-bottom: 15px;
+            margin-bottom: 10px;
         }
 
         .sitemap-header p {
             color: var(--text-muted);
-            font-size: 0.95rem;
+            font-size: 0.92rem;
             letter-spacing: 0.5px;
         }
 
-        /* Tree Root Style */
-        .tree-root-wrapper {
+        /* Controls Bar */
+        .graph-toolbar {
             display: flex;
-            flex-direction: column;
+            flex-wrap: wrap;
             align-items: center;
-            position: relative;
-        }
-
-        .tree-root-node {
-            background: var(--card-bg);
-            border: 2px solid var(--accent-dark);
-            backdrop-filter: blur(15px);
-            border-radius: var(--border-radius);
-            padding: 20px 40px;
-            text-align: center;
-            text-decoration: none;
-            box-shadow: 0 10px 30px rgba(209, 179, 139, 0.15);
-            z-index: 2;
-            transition: all 0.3s ease;
-        }
-
-        .tree-root-node:hover {
-            background: rgba(209, 179, 139, 0.1);
-            transform: scale(1.05);
-        }
-
-        .root-title {
-            font-family: var(--font-title);
-            font-size: 1.3rem;
-            color: var(--accent-light);
-            letter-spacing: 2px;
-            margin-bottom: 5px;
-        }
-
-        .root-desc {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            letter-spacing: 1px;
-        }
-
-        /* Vertical Line from Root */
-        .tree-vertical-line {
-            width: 2px;
-            height: 40px;
-            background-color: var(--card-border);
-        }
-
-        /* Horizontal Branch Connector Bar */
-        .tree-branch-bar {
-            width: 80%;
-            max-width: 900px;
-            height: 2px;
-            background-color: var(--card-border);
-            position: relative;
-        }
-
-        /* Branches Container */
-        .tree-branches-container {
-            display: flex;
-            justify-content: space-around;
+            justify-content: space-between;
+            gap: 15px;
             width: 100%;
-            max-width: 1100px;
-            gap: 30px;
-            margin-top: 0px;
-        }
-
-        .tree-branch-column {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            flex: 1;
-            position: relative;
-        }
-
-        /* Vertical Connector to Branch Header */
-        .tree-branch-column::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 30px;
-            background-color: var(--card-border);
-        }
-
-        /* Branch Header Node */
-        .branch-header-node {
-            background: rgba(13, 17, 23, 0.9);
+            max-width: 960px;
+            background: rgba(10, 12, 16, 0.7);
             border: 1px solid var(--card-border);
             border-radius: var(--border-radius);
-            padding: 15px 20px;
-            text-align: center;
-            margin-top: 30px;
-            margin-bottom: 25px;
-            width: 100%;
-            max-width: 300px;
-            z-index: 2;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            padding: 12px 18px;
+            margin-bottom: 20px;
         }
 
-        .branch-header-title {
-            font-family: var(--font-title);
-            font-size: 1rem;
-            color: var(--accent-dark);
-            letter-spacing: 1.5px;
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(209, 179, 139, 0.25);
+            color: var(--text-muted);
+            font-family: var(--font-standard);
+            font-size: 0.72rem;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 7px 14px;
+            border-radius: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .mode-btn:hover, .mode-btn.active {
+            background: rgba(209, 179, 139, 0.16);
+            border-color: var(--accent-dark);
+            color: var(--accent-light);
+        }
+
+        .graph-stats {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .graph-stats b { color: var(--accent-light); }
+
+        .legend-row {
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            letter-spacing: 0.6px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
             gap: 8px;
+        }
+
+        .legend-line {
+            width: 24px;
+            height: 2px;
+            border-radius: 2px;
+        }
+
+        /* Main SVG Stage */
+        .graph-stage {
+            position: relative;
+            width: 100%;
+            max-width: 960px;
+            aspect-ratio: 1 / 1;
+            background: radial-gradient(circle at center, rgba(209, 179, 139, 0.05) 0%, rgba(10, 12, 16, 0.78) 65%);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .graph-loader {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            background: rgba(7, 11, 20, 0.88);
+            z-index: 5;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .graph-loader i {
+            font-size: 2rem;
+            color: var(--accent-dark);
+        }
+
+        .graph-loader span {
+            font-family: var(--font-title);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            color: var(--accent-light);
             text-transform: uppercase;
         }
 
-        /* Leaf Nodes Container */
-        .branch-leaves {
+        .graph-loader small {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        #sitemapSvg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            user-select: none;
+        }
+
+        /* SVG Ring & Orbit Guides */
+        .ring-guide {
+            fill: none;
+            stroke: rgba(209, 179, 139, 0.14);
+            stroke-width: 1.2;
+            stroke-dasharray: 4 6;
+        }
+
+        .ring-inner-guide {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.04);
+            stroke-width: 1;
+        }
+
+        /* SVG Link Edges */
+        .edge-base {
+            fill: none;
+            stroke: rgba(209, 179, 139, 0.12);
+            stroke-width: 1.1;
+            transition: opacity 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+
+        .edge-pulse {
+            fill: none;
+            stroke: rgba(244, 233, 216, 0.42);
+            stroke-width: 1.7;
+            stroke-linecap: round;
+            stroke-dasharray: 7 93;
+            animation: linkFlowPulse 3.4s linear infinite;
+            transition: opacity 0.3s ease, stroke 0.3s ease, stroke-width 0.3s ease;
+        }
+
+        @keyframes linkFlowPulse {
+            from { stroke-dashoffset: 0; }
+            to { stroke-dashoffset: -100; }
+        }
+
+        /* Focus States */
+        .graph-dimmed .edge-base { opacity: 0.03; }
+        .graph-dimmed .edge-pulse { opacity: 0.02; }
+
+        .edge-group.outgoing .edge-base {
+            stroke: rgba(209, 179, 139, 0.45);
+            stroke-width: 1.8;
+            opacity: 1 !important;
+        }
+
+        .edge-group.outgoing .edge-pulse {
+            stroke: #ffffff;
+            stroke-width: 2.8;
+            stroke-dasharray: 12 88;
+            animation-duration: 1.6s;
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 4px rgba(244, 233, 216, 0.95));
+        }
+
+        .edge-group.incoming .edge-base {
+            stroke: rgba(116, 185, 255, 0.38);
+            stroke-width: 1.6;
+            opacity: 1 !important;
+        }
+
+        .edge-group.incoming .edge-pulse {
+            stroke: #74b9ff;
+            stroke-width: 2.4;
+            stroke-dasharray: 10 90;
+            animation-duration: 2s;
+            opacity: 1 !important;
+            filter: drop-shadow(0 0 4px rgba(116, 185, 255, 0.9));
+        }
+
+        /* SVG Page Nodes */
+        .page-node {
+            transition: opacity 0.3s ease;
+        }
+
+        .graph-dimmed .page-node { opacity: 0.22; }
+        .page-node.is-active,
+        .page-node.is-connected { opacity: 1 !important; }
+
+        .node-halo {
+            fill: rgba(209, 179, 139, 0.08);
+            stroke: rgba(209, 179, 139, 0.35);
+            stroke-width: 1;
+            transition: all 0.25s ease;
+        }
+
+        .node-core {
+            fill: #0d1117;
+            stroke: var(--accent-dark);
+            stroke-width: 2;
+            transition: all 0.25s ease;
+        }
+
+        .page-node:hover .node-halo,
+        .page-node.is-active .node-halo {
+            fill: rgba(209, 179, 139, 0.25);
+            stroke: var(--accent-light);
+        }
+
+        .page-node:hover .node-core,
+        .page-node.is-active .node-core {
+            fill: var(--accent-light);
+            stroke: #ffffff;
+            filter: drop-shadow(0 0 8px rgba(244, 233, 216, 0.9));
+        }
+
+        .page-node.is-target .node-core {
+            fill: var(--accent-dark);
+            stroke: var(--accent-light);
+        }
+
+        .page-node.is-source .node-core {
+            fill: var(--accent-cyan);
+            stroke: #ffffff;
+        }
+
+        .node-label {
+            fill: #c9c3b8;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.4px;
+            transition: fill 0.25s ease, font-size 0.25s ease;
+        }
+
+        .page-node:hover .node-label,
+        .page-node.is-active .node-label {
+            fill: #ffffff;
+            font-weight: 700;
+        }
+
+        .page-node.is-target .node-label { fill: var(--accent-light); }
+        .page-node.is-source .node-label { fill: var(--accent-cyan); }
+
+        /* Inspector Panel Below Circle */
+        .inspector-card {
+            width: 100%;
+            max-width: 960px;
+            margin-top: 20px;
+            background: rgba(10, 12, 16, 0.8);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius);
+            padding: 20px 24px;
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            width: 100%;
-            align-items: center;
-            position: relative;
+            gap: 14px;
         }
 
-        /* Vertical connector down through leaves */
-        .branch-leaves::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 2px;
-            height: 100%;
-            background-color: rgba(209, 179, 139, 0.15);
-            z-index: 0;
-        }
-
-        .leaf-node {
-            background: var(--card-bg);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: var(--border-radius);
-            padding: 15px 20px;
-            width: 100%;
-            max-width: 280px;
-            text-decoration: none;
-            position: relative;
-            z-index: 1;
-            transition: all 0.3s ease;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
-
-        .leaf-node:hover {
-            border-color: var(--accent-dark);
-            background: rgba(209, 179, 139, 0.08);
-            transform: translateY(-3px);
-            box-shadow: 0 6px 15px rgba(209, 179, 139, 0.15);
-        }
-
-        .leaf-title {
-            font-family: var(--font-title);
-            font-size: 0.9rem;
-            color: var(--text-main);
-            letter-spacing: 1px;
+        .inspector-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 4px;
+            flex-wrap: wrap;
+            gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 12px;
         }
 
-        .leaf-title i {
-            color: var(--accent-dark);
-            font-size: 0.75rem;
+        .inspector-title {
+            font-family: var(--font-title);
+            font-size: 1.15rem;
+            color: var(--accent-light);
+            letter-spacing: 1.5px;
         }
 
-        .leaf-desc {
-            font-size: 0.75rem;
+        .inspector-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-open-page {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            background: var(--accent-dark);
+            color: #070b14;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            padding: 8px 14px;
+            border-radius: 4px;
+            transition: all 0.25s ease;
+        }
+
+        .btn-open-page:hover {
+            background: var(--accent-light);
+            box-shadow: 0 0 14px rgba(209, 179, 139, 0.45);
+        }
+
+        .inspector-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .inspector-col h4 {
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 1.4px;
+            margin-bottom: 10px;
             color: var(--text-muted);
-            line-height: 1.3;
-            font-weight: 300;
         }
 
-        /* Responsive Tree adjustment for mobile */
-        @media (max-width: 900px) {
-            .tree-branches-container {
-                flex-direction: column;
-                align-items: center;
-            }
-            .tree-branch-bar {
-                display: none;
-            }
-            .tree-branch-column::before {
-                display: none;
-            }
-            .tree-branch-column {
-                width: 100%;
-                max-width: 350px;
-                margin-bottom: 20px;
-            }
+        .inspector-col h4.out-head { color: var(--accent-dark); }
+        .inspector-col h4.in-head { color: var(--accent-cyan); }
+
+        .chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
         }
+
+        .link-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--text-main);
+            text-decoration: none;
+            transition: all 0.2s ease;}
+
+        .link-chip.out { border-color: rgba(209, 179, 139, 0.4); }
+        .link-chip.in { border-color: rgba(116, 185, 255, 0.4); }
+        .link-chip:hover { background: rgba(209, 179, 139, 0.18); color: #ffffff; }
 
         /* ----- BOTTOM FOOTNOTE WRAPPER ----- */
         .footer-wrapper { background: var(--bg-color); width: 100%; position: relative; z-index: 2; border-top: 1px solid var(--card-border); display: flex; flex-direction: column; justify-content: space-between;}
@@ -344,6 +514,9 @@
 
         @media (max-width: 768px) { 
             header { padding: 20px; } 
+            .logo-area h1 { font-size: 1.2rem; }
+            .sitemap-header h2 { font-size: 1.6rem; }
+            .inspector-cols { grid-template-columns: 1fr; }
             .footer-links-grid { grid-template-columns: 1fr; } 
             .side-panel { width: 85%; right: -100%; }
         }
@@ -401,114 +574,114 @@
         <a href="https://aiterraconnect.com.br/g_calculator.html" class="panel-link">GenomaConnect Initiative <i class="fas fa-chevron-right"></i></a>
         <a href="https://aiterraconnect.com.br/authentication.html" class="panel-link">TerraConnect Technologies <i class="fas fa-chevron-right"></i></a>
         <a href="https://aiterraconnect.com.br/farm.html" class="panel-link">FarmConnect Architecture <i class="fas fa-chevron-right"></i></a>
-
     </div>
 </nav>
 
-<!-- SITEMAP TREE DIAGRAM CONTENT SECTION -->
+<!-- LIVE CIRCULAR SITEMAP SECTION -->
 <div class="sitemap-container">
     <div class="sitemap-header">
-        <h2>Repository Tree Diagram</h2>
-        <p>Hierarchical tree structure mapping all repository navigation nodes and endpoints.</p>
+        <h2>Live Repository Site Map</h2>
+        <p>Auto-synced from GitHub. Hover or click any page on the ring to trace directional link flows.</p>
     </div>
 
-    <div class="tree-root-wrapper">
-        <!-- ROOT NODE -->
-        <a href="index.html" class="tree-root-node">
-            <div class="root-title"><i class="fas fa-sitemap"></i> Ecosystem Root</div>
-            <div class="root-desc">TerraConnect / Harpia WorldConnect Hub</div>
-        </a>
+    <!-- Toolbar -->
+    <div class="graph-toolbar">
+        <div class="toolbar-group">
+            <button type="button" class="mode-btn active" id="btnModeAll" onclick="setLinkMode('all')">
+                <i class="fas fa-project-diagram"></i> All Links
+            </button>
+            <button type="button" class="mode-btn" id="btnModeCore" onclick="setLinkMode('core')">
+                <i class="fas fa-code-branch"></i> Body &amp; Script Only
+            </button>
+            <button type="button" class="mode-btn" id="btnRescan" onclick="initRepoSitemap(true)">
+                <i class="fas fa-sync-alt"></i> Rescan Repo
+            </button>
+        </div>
 
-        <!-- CONNECTOR LINE -->
-        <div class="tree-vertical-line"></div>
-        <div class="tree-branch-bar"></div>
+        <div class="graph-stats">
+            <span>Pages: <b id="statPages">--</b></span>
+            <span>Correlations: <b id="statEdges">--</b></span>
+            <span id="statSource" style="font-size: 0.68rem; opacity: 0.75;">Syncing...</span>
+        </div>
+    </div>
 
-        <!-- BRANCHES CONTAINER -->
-        <div class="tree-branches-container">
-            
-            <!-- BRANCH 1: CORE PORTAL -->
-            <div class="tree-branch-column">
-                <div class="branch-header-node">
-                    <div class="branch-header-title"><i class="fas fa-globe"></i> Core Portal</div>
-                </div>
-                <div class="branch-leaves">
-                    <a href="index.html" class="leaf-node">
-                        <div class="leaf-title">index.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Main Landing Page & Overview.</div>
-                    </a>
-                    <a href="index_nh.html" class="leaf-node">
-                        <div class="leaf-title">index_nh.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Localized cultural heritage view.</div>
-                    </a>
-                    <a href="public_view.html" class="leaf-node">
-                        <div class="leaf-title">public_view.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Public telemetry & observation.</div>
-                    </a>
-                    <a href="contact.html" class="leaf-node">
-                        <div class="leaf-title">contact.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Enquiry request portal.</div>
-                    </a>
+    <!-- Legend -->
+    <div class="legend-row">
+        <div class="legend-item">
+            <span class="legend-line" style="background: linear-gradient(90deg, #d1b38b, #ffffff); box-shadow: 0 0 6px #f4e9d8;"></span>
+            <span>Outgoing Flow (Page &rarr; Target)</span>
+        </div>
+        <div class="legend-item">
+            <span class="legend-line" style="background: #74b9ff; box-shadow: 0 0 6px #74b9ff;"></span>
+            <span>Incoming Flow (Source &rarr; Page)</span>
+        </div>
+        <div class="legend-item">
+            <i class="fas fa-mouse-pointer" style="color: var(--accent-dark);"></i>
+            <span>Click a node to pin / unpin</span>
+        </div>
+    </div>
+
+    <!-- SVG Radial Graph -->
+    <div class="graph-stage notranslate" id="graphStage">
+        <div class="graph-loader" id="graphLoader">
+            <i class="fas fa-circle-notch fa-spin"></i>
+            <span id="loaderTitle">Scanning GitHub Repository...</span>
+            <small id="loaderSub">Mapping HTML endpoints &amp; link correlations</small>
+        </div>
+
+        <svg id="sitemapSvg" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+            <defs>
+                <!-- Directional Arrow Markers -->
+                <marker id="arrow-out" viewBox="0 0 10 10" refX="11" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#f4e9d8"></path>
+                </marker>
+                <marker id="arrow-in" viewBox="0 0 10 10" refX="11" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#74b9ff"></path>
+                </marker>
+            </defs>
+
+            <!-- Background Reference Rings -->
+            <circle cx="500" cy="500" r="325" class="ring-guide"></circle>
+            <circle cx="500" cy="500" r="195" class="ring-inner-guide"></circle>
+
+            <!-- Dynamic Layers -->
+            <g id="edgesLayer"></g>
+            <g id="nodesLayer"></g>
+        </svg>
+    </div>
+
+    <!-- Selected Page Inspector -->
+    <div class="inspector-card notranslate" id="inspectorCard">
+        <div class="inspector-top">
+            <div>
+                <div class="inspector-title" id="inspTitle">Select or Hover a Page Node</div>
+                <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 3px;" id="inspSubtitle">
+                    Every pulsing line shows the live direction of navigation from one page to another.
                 </div>
             </div>
+            <div class="inspector-actions">
+                <button type="button" class="mode-btn" id="btnClearPin" style="display:none;" onclick="clearPinnedNode()">
+                    <i class="fas fa-times"></i> Unpin
+                </button>
+                <a href="index.html" class="btn-open-page" id="btnOpenPage" style="display:none;">
+                    Open Page <i class="fas fa-external-link-alt"></i>
+                </a>
+            </div>
+        </div>
 
-            <!-- BRANCH 2: IOT TELEMETRY -->
-            <div class="tree-branch-column">
-                <div class="branch-header-node">
-                    <div class="branch-header-title"><i class="fas fa-desktop"></i> IoT Telemetry</div>
-                </div>
-                <div class="branch-leaves">
-                    <a href="maindashboard.html" class="leaf-node">
-                        <div class="leaf-title">maindashboard.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Device & profile manager hub.</div>
-                    </a>
-                    <a href="ambient_view.html" class="leaf-node">
-                        <div class="leaf-title">ambient_view.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Graphs, streaming & AI analytics.</div>
-                    </a>
-                    <a href="register_ambient.html" class="leaf-node">
-                        <div class="leaf-title">register_ambient.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Hardware specs & registration.</div>
-                    </a>
-                    <a href="vet_registry.html" class="leaf-node">
-                        <div class="leaf-title">vet_registry.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Vet records & GPS tracking logs.</div>
-                    </a>
+        <div class="inspector-cols">
+            <div class="inspector-col">
+                <h4 class="out-head"><i class="fas fa-sign-out-alt"></i> Links Leaving This Page (<span id="inspOutCount">0</span>)</h4>
+                <div class="chip-list" id="inspOutList">
+                    <span style="font-size: 0.76rem; color: var(--text-muted);">Hover a node on the circle to inspect outgoing links.</span>
                 </div>
             </div>
-
-            <!-- BRANCH 3: COMPLIANCE & LEGAL -->
-            <div class="tree-branch-column">
-                <div class="branch-header-node">
-                    <div class="branch-header-title"><i class="fas fa-balance-scale"></i> Compliance</div>
-                </div>
-                <div class="branch-leaves">
-                    <a href="license.html" class="leaf-node">
-                        <div class="leaf-title">license.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Open-use copyright framework.</div>
-                    </a>
-                    <a href="privacy.html" class="leaf-node">
-                        <div class="leaf-title">privacy.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Data sovereignty & privacy.</div>
-                    </a>
-                    <a href="pressclub.html" class="leaf-node">
-                        <div class="leaf-title">pressclub.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Media assets & announcements.</div>
-                    </a>
-                    <a href="faqs.html" class="leaf-node">
-                        <div class="leaf-title">faqs.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Frequently asked questions.</div>
-                    </a>
-                    <a href="partnership.html" class="leaf-node">
-                        <div class="leaf-title">partnership.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Collaboration & institute pathways.</div>
-                    </a>
-                    <a href="disconnect.html" class="leaf-node">
-                        <div class="leaf-title">disconnect.html <i class="fas fa-arrow-right"></i></div>
-                        <div class="leaf-desc">Data removal & session clearance.</div>
-                    </a>
+            <div class="inspector-col">
+                <h4 class="in-head"><i class="fas fa-sign-in-alt"></i> Pages Linking Here (<span id="inspInCount">0</span>)</h4>
+                <div class="chip-list" id="inspInList">
+                    <span style="font-size: 0.76rem; color: var(--text-muted);">Hover a node on the circle to inspect incoming links.</span>
                 </div>
             </div>
-
         </div>
     </div>
 </div>
@@ -588,79 +761,75 @@ function googleTranslateElementInit() {
 }
 
 // ==========================================
-// 2. UNIFIED GLOBAL SCRIPT BLOCK (DOMContentLoaded)
+// 2. VIDEO & CUSTOM CURSOR (SYNCHRONOUS)
 // ==========================================
-document.addEventListener('DOMContentLoaded', async () => {
-    // 2.1 VIDEO SPEED
-    const bgVideo = document.getElementById('bg-video');
-    if(bgVideo) bgVideo.playbackRate = 0.5;
+const bgVideo = document.getElementById('bg-video');
+if (bgVideo) bgVideo.playbackRate = 0.5;
 
-    // 2.2 CUSTOM CURSOR & HOVER EFFECTS
-    const cursorDot = document.querySelector('.cursor-dot');
-    const cursorOutline = document.querySelector('.cursor-outline');
-    
-    if (cursorDot && cursorOutline) {
-        window.addEventListener('mousemove', function(e) {
-            const posX = e.clientX; const posY = e.clientY;
-            cursorDot.style.left = `${posX}px`; cursorDot.style.top = `${posY}px`;
-            cursorOutline.animate({ left: `${posX}px`, top: `${posY}px` }, { duration: 500, fill: "forwards" });
-        });
-    }
-    
-    function handleMouseEnter() {
-        if(cursorOutline) {
+const cursorDot = document.querySelector('.cursor-dot');
+const cursorOutline = document.querySelector('.cursor-outline');
+
+if (cursorDot && cursorOutline) {
+    window.addEventListener('mousemove', function(e) {
+        const posX = e.clientX;
+        const posY = e.clientY;
+
+        cursorDot.style.left = `${posX}px`;
+        cursorDot.style.top = `${posY}px`;
+
+        cursorOutline.animate([
+            { left: cursorOutline.style.left || `${posX}px`, top: cursorOutline.style.top || `${posY}px` },
+            { left: `${posX}px`, top: `${posY}px` }
+        ], { duration: 250, fill: "forwards" });
+        cursorOutline.style.left = `${posX}px`;
+        cursorOutline.style.top = `${posY}px`;
+    }, { passive: true });
+}
+
+function bindCursorHover() {
+    if (!cursorOutline) return;
+    const clickables = document.querySelectorAll('a, button, .menu-toggle, .close-btn, .panel-link, .page-node, .link-chip');
+    clickables.forEach(el => {
+        if (el.dataset.cursorBound) return;
+        el.dataset.cursorBound = "1";
+        el.addEventListener('mouseenter', () => {
             cursorOutline.style.transform = 'translate(-50%, -50%) scale(1.8)';
             cursorOutline.style.backgroundColor = 'rgba(209, 179, 139, 0.15)';
-        }
-    }
-
-    function handleMouseLeave() {
-        if(cursorOutline) {
+        });
+        el.addEventListener('mouseleave', () => {
             cursorOutline.style.transform = 'translate(-50%, -50%) scale(1)';
             cursorOutline.style.backgroundColor = 'transparent';
-        }
-    }
-
-    const clickables = document.querySelectorAll('a, button, .menu-toggle, .close-btn, .panel-link, .tree-root-node, .leaf-node');
-    clickables.forEach(el => {
-        el.removeEventListener('mouseenter', handleMouseEnter);
-        el.removeEventListener('mouseleave', handleMouseLeave);
-        el.addEventListener('mouseenter', handleMouseEnter);
-        el.addEventListener('mouseleave', handleMouseLeave);
+        });
     });
+}
+bindCursorHover();
 
-    // 2.3 SIDE NAVIGATION PANEL LOGIC
-    const menuToggle = document.getElementById('menuToggle');
-    const sideNav = document.getElementById('sideNav');
-    const panelOverlay = document.getElementById('panelOverlay');
-    const closePanelBtn = document.getElementById('closePanelBtn');
-    const panelLinks = document.querySelectorAll('.panel-link');
+// ==========================================
+// 3. SIDE PANEL & LANGUAGE PERSISTENCE
+// ==========================================
+const menuToggle = document.getElementById('menuToggle');
+const sideNav = document.getElementById('sideNav');
+const panelOverlay = document.getElementById('panelOverlay');
+const closePanelBtn = document.getElementById('closePanelBtn');
+const panelLinks = document.querySelectorAll('.panel-link');
 
-    function openPanel() {
-        sideNav.classList.add('active');
-        panelOverlay.classList.add('active');
-    }
+function openPanel() { sideNav.classList.add('active'); panelOverlay.classList.add('active'); }
+function closePanel() { sideNav.classList.remove('active'); panelOverlay.classList.remove('active'); }
 
-    function closePanel() {
-        sideNav.classList.remove('active');
-        panelOverlay.classList.remove('active');
-    }
+if (menuToggle) menuToggle.addEventListener('click', openPanel);
+if (closePanelBtn) closePanelBtn.addEventListener('click', closePanel);
+if (panelOverlay) panelOverlay.addEventListener('click', closePanel);
+panelLinks.forEach(link => link.addEventListener('click', closePanel));
 
-    if(menuToggle) menuToggle.addEventListener('click', openPanel);
-    if(closePanelBtn) closePanelBtn.addEventListener('click', closePanel);
-    if(panelOverlay) panelOverlay.addEventListener('click', closePanel);
-    
-    panelLinks.forEach(link => {
-        link.addEventListener('click', closePanel);
-    });
+document.addEventListener('DOMContentLoaded', async () => {
+    bindCursorHover();
 
-    // 2.4 LANGUAGE SELECTION & IP DETECTION
     const langButtons = document.querySelectorAll('.lang-btn');
     const countryToLang = {
         'BR': 'pt', 'PT': 'pt', 'AO': 'pt', 'MZ': 'pt',
         'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es',
         'IT': 'it',
-        'SV': 'sv'
+        'SE': 'sv'
     };
 
     let savedLang = localStorage.getItem('harpia_lang');
@@ -685,7 +854,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (activeBtn) activeBtn.classList.add('active');
 
         if (langCode === 'nh') {
-            if(!window.location.href.includes('index_nh.html')){
+            if (!window.location.href.includes('index_nh.html')) {
                 window.location.href = 'index_nh.html';
             }
             return;
@@ -695,9 +864,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             const selectField = document.querySelector('select.goog-te-combo');
             if (selectField) {
                 clearInterval(checkGTranslate);
-                
                 if (langCode === 'en') {
-                    selectField.value = ''; 
+                    selectField.value = '';
                     selectField.dispatchEvent(new Event('change', { bubbles: true, cancelable: true }));
                     const domain = window.location.hostname;
                     document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
@@ -713,28 +881,26 @@ document.addEventListener('DOMContentLoaded', async () => {
     langButtons.forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            
             langButtons.forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
             const langCode = btn.getAttribute('data-lang');
-            
+
             if (langCode === 'nh') {
-                if(!window.location.href.includes('index_nh.html')){
+                if (!window.location.href.includes('index_nh.html')) {
                     window.location.href = 'index_nh.html';
                 }
                 return;
             }
 
             localStorage.setItem('harpia_lang', langCode);
-            
+
             if (langCode === 'en') {
                 const domain = window.location.hostname;
                 document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
                 document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=${domain}; path=/;`;
                 document.cookie = `googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=.${domain}; path=/;`;
                 window.location.reload();
-                return; 
+                return;
             }
 
             const selectField = document.querySelector('select.goog-te-combo');
@@ -744,7 +910,519 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
         });
     });
+
+    // Boot the live GitHub repository sitemap
+    initRepoSitemap(false);
 });
+
+// =========================================================
+// 4. AUTO-DISCOVERY CIRCULAR SVG SITEMAP ENGINE
+// =========================================================
+const GH_OWNER = 'ashuhda-tech';
+const GH_REPO = 'TerraConnect_Technologies';
+const GH_BRANCH = 'main';
+const CACHE_KEY = 'tc_circular_sitemap_v1';
+const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+// Fallback page list used only if GitHub API is rate-limited on a fresh browser
+const FALLBACK_PAGES = [
+    'index.html', 'index_nh.html', 'solutions.html', 'g_calculator.html',
+    'authentication.html', 'maindashboard.html', 'ambient_view.html',
+    'register_ambient.html', 'vet_registry.html', 'public_view.html',
+    'contact.html', 'pressclub.html', 'faqs.html', 'partnership.html',
+    'license.html', 'privacy.html', 'disconnect.html', 'sitemap.html'
+];
+
+let graphData = { pages: [], edgesAll: [], edgesCore: [], scannedAt: 0 };
+let currentLinkMode = 'all'; // 'all' | 'core'
+let pinnedPage = null;
+
+function normalizeHtmlTarget(rawHref, validPageSet) {
+    if (!rawHref) return null;
+    const cleaned = String(rawHref).trim();
+    if (!cleaned || cleaned.startsWith('#') || cleaned.startsWith('mailto:') || cleaned.startsWith('tel:') || cleaned.startsWith('javascript:')) {
+        return null;
+    }
+
+    // Match any filename ending in .html (handles relative paths and full URLs like https://aiterraconnect.com.br/contact.html#section)
+    const match = cleaned.match(/([a-zA-Z0-9._-]+\.html)(?:[?#]|$)/i);
+    if (!match) return null;
+
+    const candidate = match[1];
+    // Case-insensitive lookup against repository files
+    for (const page of validPageSet) {
+        if (page.toLowerCase() === candidate.toLowerCase()) {
+            return page;
+        }
+    }
+    return null;
+}
+
+function extractLinksFromHtml(sourcePage, htmlText, validPageSet) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, 'text/html');
+
+    const allTargets = new Set();
+    const coreTargets = new Set();
+
+    // 1. All anchor tags across the entire document
+    doc.querySelectorAll('a[href]').forEach(a => {
+        const target = normalizeHtmlTarget(a.getAttribute('href'), validPageSet);
+        if (target && target !== sourcePage) {
+            allTargets.add(target);
+        }
+    });
+
+    // 2. Content-only anchor tags (excluding shared header, side-panel, and footer)
+    const bodyClone = doc.body ? doc.body.cloneNode(true) : null;
+    if (bodyClone) {
+        bodyClone.querySelectorAll('header, footer, nav, .side-panel, .footer-wrapper, .site-footer').forEach(el => el.remove());
+        bodyClone.querySelectorAll('a[href]').forEach(a => {
+            const target = normalizeHtmlTarget(a.getAttribute('href'), validPageSet);
+            if (target && target !== sourcePage) {
+                coreTargets.add(target);
+            }
+        });
+    }
+
+    // 3. JavaScript navigation references inside <script> tags (e.g., window.location.href = "maindashboard.html")
+    const jsRegex = /['"`](?:https?:\/\/[^'"`\s]+\/)?([a-zA-Z0-9._-]+\.html)(?:[?#][^'"`\s]*)?['"`]/gi;
+    doc.querySelectorAll('script').forEach(scriptEl => {
+        const code = scriptEl.textContent || '';
+        // Skip sitemap's own fallback list or translation boilerplate redirect to index_nh.html inside core mode
+        let m;
+        while ((m = jsRegex.exec(code)) !== null) {
+            const target = normalizeHtmlTarget(m[1], validPageSet);
+            if (target && target !== sourcePage) {
+                allTargets.add(target);
+                // Ignore the shared Google Translate "nh" redirect from polluting core content edges
+                if (target !== 'index_nh.html') {
+                    coreTargets.add(target);
+                }
+            }
+        }
+    });
+
+    return {
+        all: Array.from(allTargets),
+        core: Array.from(coreTargets)
+    };
+}
+
+async function discoverRepositoryHtmlFiles() {
+    const treeUrl = `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/git/trees/${GH_BRANCH}?recursive=1`;
+    const res = await fetch(treeUrl);
+    if (!res.ok) {
+        throw new Error(`GitHub API HTTP ${res.status}`);
+    }
+    const json = await res.json();
+    if (!json.tree || !Array.isArray(json.tree)) {
+        throw new Error('Unexpected GitHub tree response');
+    }
+
+    // Grab root-level HTML pages (skip hidden/asset files)
+    const htmlFiles = json.tree
+        .filter(item => item.type === 'blob' && item.path.endsWith('.html') && !item.path.includes('/'))
+        .map(item => item.path)
+        .sort((a, b) => {
+            if (a === 'index.html') return -1;
+            if (b === 'index.html') return 1;
+            return a.localeCompare(b);
+        });
+
+    return htmlFiles;
+}
+
+async function scanPagesAndCorrelations(pagesList) {
+    const validSet = new Set(pagesList);
+    const edgesAll = [];
+    const edgesCore = [];
+
+    const loaderSub = document.getElementById('loaderSub');
+    let completed = 0;
+
+    await Promise.all(pagesList.map(async (page) => {
+        try {
+            // Raw GitHub URL avoids GitHub REST API rate limits
+            const rawUrl = `https://raw.githubusercontent.com/${GH_OWNER}/${GH_REPO}/${GH_BRANCH}/${encodeURIComponent(page)}`;
+            const res = await fetch(rawUrl);
+            if (res.ok) {
+                const htmlText = await res.text();
+                const found = extractLinksFromHtml(page, htmlText, validSet);
+                found.all.forEach(target => edgesAll.push({ source: page, target }));
+                found.core.forEach(target => edgesCore.push({ source: page, target }));
+            }
+        } catch (err) {
+            console.warn(`[Sitemap] Could not inspect ${page}:`, err);
+        } finally {
+            completed++;
+            if (loaderSub) {
+                loaderSub.textContent = `Parsed ${completed} / ${pagesList.length} pages...`;
+            }
+        }
+    }));
+
+    return {
+        pages: pagesList,
+        edgesAll,
+        edgesCore,
+        scannedAt: Date.now()
+    };
+}
+
+async function initRepoSitemap(forceRefresh = false) {
+    const loader = document.getElementById('graphLoader');
+    const loaderTitle = document.getElementById('loaderTitle');
+    const loaderSub = document.getElementById('loaderSub');
+    const statSource = document.getElementById('statSource');
+
+    pinnedPage = null;
+    document.getElementById('btnClearPin').style.display = 'none';
+
+    // Check localStorage cache first
+    if (!forceRefresh) {
+        try {
+            const cachedRaw = localStorage.getItem(CACHE_KEY);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (cached && Array.isArray(cached.pages) && cached.pages.length > 0 && (Date.now() - cached.scannedAt) < CACHE_TTL_MS) {
+                    graphData = cached;
+                    if (loader) loader.style.display = 'none';
+                    if (statSource) statSource.textContent = 'Synced (Cached)';
+                    renderCircularGraph();
+                    return;
+                }
+            }
+        } catch (e) {}
+    }
+
+    if (loader) loader.style.display = 'flex';
+    if (loaderTitle) loaderTitle.textContent = 'Scanning GitHub Repository...';
+    if (loaderSub) loaderSub.textContent = `Listing HTML pages in ${GH_OWNER}/${GH_REPO}`;
+
+    let pagesList = [];
+    let usedFallback = false;
+
+    try {
+        pagesList = await discoverRepositoryHtmlFiles();
+        if (pagesList.length === 0) throw new Error('No HTML files found');
+    } catch (err) {
+        console.warn('[Sitemap] GitHub tree API unavailable, using fallback page list:', err);
+        pagesList = [...FALLBACK_PAGES];
+        usedFallback = true;
+    }
+
+    if (loaderTitle) loaderTitle.textContent = 'Analyzing Link Correlations...';
+    graphData = await scanPagesAndCorrelations(pagesList);
+
+    try {
+        localStorage.setItem(CACHE_KEY, JSON.stringify(graphData));
+    } catch (e) {}
+
+    if (loader) loader.style.display = 'none';
+    if (statSource) {
+        statSource.textContent = usedFallback ? 'Live Raw Scan (Fallback List)' : 'Live GitHub Sync';
+    }
+
+    renderCircularGraph();
+}
+
+function getActiveEdges() {
+    return currentLinkMode === 'core' ? graphData.edgesCore : graphData.edgesAll;
+}
+
+window.setLinkMode = function(mode) {
+    currentLinkMode = mode;
+    document.getElementById('btnModeAll').classList.toggle('active', mode === 'all');
+    document.getElementById('btnModeCore').classList.toggle('active', mode === 'core');
+    renderCircularGraph();
+    if (pinnedPage) {
+        highlightNode(pinnedPage, true);
+    } else {
+        resetInspector();
+    }
+};
+
+window.clearPinnedNode = function() {
+    pinnedPage = null;
+    document.getElementById('btnClearPin').style.display = 'none';
+    clearHighlight();
+    resetInspector();
+};
+
+function renderCircularGraph() {
+    const svg = document.getElementById('sitemapSvg');
+    const edgesLayer = document.getElementById('edgesLayer');
+    const nodesLayer = document.getElementById('nodesLayer');
+
+    edgesLayer.innerHTML = '';
+    nodesLayer.innerHTML = '';
+    svg.classList.remove('graph-dimmed');
+
+    const pages = graphData.pages;
+    const edges = getActiveEdges();
+
+    document.getElementById('statPages').textContent = pages.length;
+    document.getElementById('statEdges').textContent = edges.length;
+
+    const cx = 500;
+    const cy = 500;
+    const nodeRadius = 325;
+    const labelRadius = 346;
+    const count = pages.length;
+
+    if (count === 0) return;
+
+    // 1. Compute circular coordinates for each page
+    const nodeCoords = {};
+    pages.forEach((page, i) => {
+        const angle = (-Math.PI / 2) + (2 * Math.PI * i / count);
+        const x = cx + nodeRadius * Math.cos(angle);
+        const y = cy + nodeRadius * Math.sin(angle);
+        const lx = cx + labelRadius * Math.cos(angle);
+        const ly = cy + labelRadius * Math.sin(angle);
+        nodeCoords[page] = { x, y, lx, ly, angle };
+    });
+
+    // Quick lookup for bidirectional pairs so A->B and B->A separate gracefully
+    const edgeKeySet = new Set(edges.map(e => `${e.source}|${e.target}`));
+
+    // 2. Draw curved pulsing directional links
+    edges.forEach((edge, idx) => {
+        const src = nodeCoords[edge.source];
+        const dst = nodeCoords[edge.target];
+        if (!src || !dst) return;
+
+        // Pull control point toward center for clean radial chord curvature
+        const midX = (src.x + dst.x) / 2;
+        const midY = (src.y + dst.y) / 2;
+        let cpX = midX * 0.28 + cx * 0.72;
+        let cpY = midY * 0.28 + cy * 0.72;
+
+        // Slight perpendicular offset if bidirectional so outgoing & incoming pulses don't overlap
+        if (edgeKeySet.has(`${edge.target}|${edge.source}`)) {
+            const dx = dst.x - src.x;
+            const dy = dst.y - src.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len;
+            const ny = dx / len;
+            cpX += nx * 20;
+            cpY += ny * 20;
+        }
+
+        const pathD = `M ${src.x.toFixed(1)} ${src.y.toFixed(1)} Q ${cpX.toFixed(1)} ${cpY.toFixed(1)} ${dst.x.toFixed(1)} ${dst.y.toFixed(1)}`;
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'edge-group');
+        g.dataset.source = edge.source;
+        g.dataset.target = edge.target;
+
+        const basePath = document.createElementNS(SVG_NS, 'path');
+        basePath.setAttribute('d', pathD);
+        basePath.setAttribute('class', 'edge-base');
+
+        const pulsePath = document.createElementNS(SVG_NS, 'path');
+        pulsePath.setAttribute('d', pathD);
+        pulsePath.setAttribute('pathLength', '100');
+        pulsePath.setAttribute('class', 'edge-pulse');
+        // Stagger animation delays so directional pulses ripple organically across the ring
+        pulsePath.style.animationDelay = `${-((idx * 0.37) % 3.4).toFixed(2)}s`;
+
+        g.appendChild(basePath);
+        g.appendChild(pulsePath);
+        edgesLayer.appendChild(g);
+    });
+
+    // 3. Draw page nodes and radially oriented labels around the circle
+    pages.forEach(page => {
+        const pos = nodeCoords[page];
+        const outCount = edges.filter(e => e.source === page).length;
+        const nodeR = Math.min(10, Math.max(5.5, 5 + outCount * 0.32));
+
+        const g = document.createElementNS(SVG_NS, 'g');
+        g.setAttribute('class', 'page-node');
+        g.dataset.page = page;
+
+        // Invisible larger hit target for easy hovering/clicking
+        const hit = document.createElementNS(SVG_NS, 'circle');
+        hit.setAttribute('cx', pos.x.toFixed(1));
+        hit.setAttribute('cy', pos.y.toFixed(1));
+        hit.setAttribute('r', '18');
+        hit.setAttribute('fill', 'transparent');
+
+        const halo = document.createElementNS(SVG_NS, 'circle');
+        halo.setAttribute('cx', pos.x.toFixed(1));
+        halo.setAttribute('cy', pos.y.toFixed(1));
+        halo.setAttribute('r', (nodeR + 5).toFixed(1));
+        halo.setAttribute('class', 'node-halo');
+
+        const core = document.createElementNS(SVG_NS, 'circle');
+        core.setAttribute('cx', pos.x.toFixed(1));
+        core.setAttribute('cy', pos.y.toFixed(1));
+        core.setAttribute('r', nodeR.toFixed(1));
+        core.setAttribute('class', 'node-core');
+
+        // Rotate text radially outward while keeping left-side labels right-side-up
+        let deg = (pos.angle * 180) / Math.PI;
+        // Normalize deg to (-180, 180]
+        while (deg > 180) deg -= 360;
+        while (deg <= -180) deg += 360;
+
+        let anchor = 'start';
+        let rot = deg;
+        if (deg > 90 || deg < -90) {
+            rot = deg + 180;
+            anchor = 'end';
+        }
+
+        const label = document.createElementNS(SVG_NS, 'text');
+        label.setAttribute('x', pos.lx.toFixed(1));
+        label.setAttribute('y', pos.ly.toFixed(1));
+        label.setAttribute('text-anchor', anchor);
+        label.setAttribute('dominant-baseline', 'middle');
+        label.setAttribute('transform', `rotate(${rot.toFixed(1)} ${pos.lx.toFixed(1)} ${pos.ly.toFixed(1)})`);
+        label.setAttribute('class', 'node-label');
+        label.textContent = page.replace(/\.html$/i, '');
+
+        g.appendChild(hit);
+        g.appendChild(halo);
+        g.appendChild(core);
+        g.appendChild(label);
+
+        g.addEventListener('mouseenter', () => {
+            if (!pinnedPage) highlightNode(page, false);
+        });
+
+        g.addEventListener('mouseleave', () => {
+            if (!pinnedPage) {
+                clearHighlight();
+                resetInspector();
+            }
+        });
+
+        g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (pinnedPage === page) {
+                clearPinnedNode();
+            } else {
+                pinnedPage = page;
+                document.getElementById('btnClearPin').style.display = 'inline-flex';
+                highlightNode(page, true);
+            }
+        });
+
+        g.addEventListener('dblclick', () => {
+            window.location.href = page;
+        });
+
+        nodesLayer.appendChild(g);
+    });
+
+    // Clicking empty SVG background unpins selection
+    svg.onclick = () => {
+        if (pinnedPage) clearPinnedNode();
+    };
+
+    bindCursorHover();
+}
+
+function highlightNode(pageName, isPinned) {
+    const svg = document.getElementById('sitemapSvg');
+    svg.classList.add('graph-dimmed');
+
+    const outgoingTargets = new Set();
+    const incomingSources = new Set();
+
+    // Update edges
+    document.querySelectorAll('#edgesLayer .edge-group').forEach(g => {
+        g.classList.remove('outgoing', 'incoming');
+        const base = g.querySelector('.edge-base');
+        if (base) base.removeAttribute('marker-end');
+
+        if (g.dataset.source === pageName) {
+            g.classList.add('outgoing');
+            if (base) base.setAttribute('marker-end', 'url(#arrow-out)');
+            outgoingTargets.add(g.dataset.target);
+        } else if (g.dataset.target === pageName) {
+            g.classList.add('incoming');
+            if (base) base.setAttribute('marker-end', 'url(#arrow-in)');
+            incomingSources.add(g.dataset.source);
+        }
+    });
+
+    // Update nodes
+    document.querySelectorAll('#nodesLayer .page-node').forEach(n => {
+        n.classList.remove('is-active', 'is-connected', 'is-target', 'is-source');
+        const p = n.dataset.page;
+        if (p === pageName) {
+            n.classList.add('is-active');
+        } else {
+            const isOut = outgoingTargets.has(p);
+            const isIn = incomingSources.has(p);
+            if (isOut || isIn) {
+                n.classList.add('is-connected');
+                if (isOut) n.classList.add('is-target');
+                else if (isIn) n.classList.add('is-source');
+            }
+        }
+    });
+
+    updateInspector(pageName, Array.from(outgoingTargets).sort(), Array.from(incomingSources).sort(), isPinned);
+}
+
+function clearHighlight() {
+    const svg = document.getElementById('sitemapSvg');
+    svg.classList.remove('graph-dimmed');
+
+    document.querySelectorAll('#edgesLayer .edge-group').forEach(g => {
+        g.classList.remove('outgoing', 'incoming');
+        const base = g.querySelector('.edge-base');
+        if (base) base.removeAttribute('marker-end');
+    });
+
+    document.querySelectorAll('#nodesLayer .page-node').forEach(n => {
+        n.classList.remove('is-active', 'is-connected', 'is-target', 'is-source');
+    });
+}
+
+function updateInspector(pageName, outgoingList, incomingList, isPinned) {
+    document.getElementById('inspTitle').textContent = pageName;
+    document.getElementById('inspSubtitle').textContent = isPinned
+        ? `Pinned node — click any chip below to jump or click "Open Page" to visit.`
+        : `Previewing live connections — click this node on the circle to pin.`;
+
+    const openBtn = document.getElementById('btnOpenPage');
+    openBtn.href = pageName;
+    openBtn.style.display = 'inline-flex';
+
+    document.getElementById('inspOutCount').textContent = outgoingList.length;
+    document.getElementById('inspInCount').textContent = incomingList.length;
+
+    const outEl = document.getElementById('inspOutList');
+    const inEl = document.getElementById('inspInList');
+
+    outEl.innerHTML = outgoingList.length > 0
+        ? outgoingList.map(p => `<a href="${p}" class="link-chip out">${p} <i class="fas fa-arrow-right" style="font-size:0.65rem; color:var(--accent-dark);"></i></a>`).join('')
+        : `<span style="font-size:0.76rem; color:var(--text-muted);">No outgoing links detected in current mode.</span>`;
+
+    inEl.innerHTML = incomingList.length > 0
+        ? incomingList.map(p => `<a href="${p}" class="link-chip in"><i class="fas fa-arrow-left" style="font-size:0.65rem; color:var(--accent-cyan);"></i> ${p}</a>`).join('')
+        : `<span style="font-size:0.76rem; color:var(--text-muted);">No incoming links detected in current mode.</span>`;
+
+    bindCursorHover();
+}
+
+function resetInspector() {
+    document.getElementById('inspTitle').textContent = 'Select or Hover a Page Node';
+    document.getElementById('inspSubtitle').textContent = 'Every pulsing line shows the live direction of navigation from one page to another.';
+    document.getElementById('btnOpenPage').style.display = 'none';
+    document.getElementById('inspOutCount').textContent = '0';
+    document.getElementById('inspInCount').textContent = '0';
+    document.getElementById('inspOutList').innerHTML = '<span style="font-size: 0.76rem; color: var(--text-muted);">Hover a node on the circle to inspect outgoing links.</span>';
+    document.getElementById('inspInList').innerHTML = '<span style="font-size: 0.76rem; color: var(--text-muted);">Hover a node on the circle to inspect incoming links.</span>';
+}
 </script>
 </body>
 </html>
