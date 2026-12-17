@@ -1,17 +1,21 @@
 {
   "id": "/",
-  "name": "TerraConnect",
-  "short_name": "TerraConnect",
+  "name": "WorldConnect",
+  "short_name": "WolrdConnect",
   "description": "Synergy app to connect the world, humans, and their environment.",
   "lang": "en",
   "dir": "ltr",
-  "start_url": "/",
+  "start_url": "/solutions.html",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#070b14",
   "theme_color": "#d1b38b",
-  "categories": ["utilities", "lifestyle"],
+  "prefer_related_applications": false,
+  "categories": [
+    "utilities",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/assets/IMAGE/icon-192.png",
@@ -34,10 +38,10 @@
   ],
   "shortcuts": [
     {
-      "name": "Main Dashboard",
-      "short_name": "Dashboard",
-      "description": "Open the TerraConnect monitoring dashboard",
-      "url": "/maindashboard.html",
+      "name": "FarmConnect",
+      "short_name": "Farm",
+      "description": "Open FarmConnect ecosystem hub",
+      "url": "/farm.html",
       "icons": [
         {
           "src": "/assets/IMAGE/icon-192.png",
@@ -47,10 +51,23 @@
       ]
     },
     {
-      "name": "Ambient View",
-      "short_name": "Ambient",
-      "description": "Open the live enclosure ambient telemetry view",
-      "url": "/ambient_view.html",
+      "name": "TerraConnect",
+      "short_name": "Terra",
+      "description": "Open the TerraConnect monitoring dashboard",
+      "url": "/authentication.html",
+      "icons": [
+        {
+          "src": "/assets/IMAGE/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "GenomaConnect",
+      "short_name": "Genoma",
+      "description": "Open the Mendelian genetics calculator",
+      "url": "/g_calculator.html",
       "icons": [
         {
           "src": "/assets/IMAGE/icon-192.png",
