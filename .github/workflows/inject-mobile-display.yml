@@ -2,6 +2,12 @@ name: Inject mobile_display.js
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview only (do not edit or commit files)'
+        required: false
+        default: false
+        type: boolean
   push:
     branches:
       - main
@@ -18,41 +24,64 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Inject mobile_display.js into root HTML files
+      - name: Inject mobile_display.js into all root HTML files
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
           node << 'EOF'
           const fs = require('fs');
-          const tag = '<script src="./mobile_display.js"></script>';
 
-          const files = fs.readdirSync('.').filter(
-            (f) => f.endsWith('.html') && fs.statSync(f).isFile()
-          );
+          const TARGET_FILES = 'ALL';
+          // Add any filenames here (e.g. 'flyer.html') if you want them skipped
+          const EXCLUDE_FILES = [];
+
+          const tag = '<script src="./mobile_display.js"></script>';
+          const dryRun = process.env.DRY_RUN === 'true';
+
+          const excludeSet = new Set(EXCLUDE_FILES.map((f) => f.toLowerCase()));
+          const files = (TARGET_FILES === 'ALL'
+            ? fs.readdirSync('.').filter((f) => f.toLowerCase().endsWith('.html') && fs.statSync(f).isFile())
+            : TARGET_FILES
+          ).filter((f) => !excludeSet.has(f.toLowerCase())).sort();
 
           let updated = 0;
           for (const file of files) {
+            if (!fs.existsSync(file) || !fs.statSync(file).isFile()) {
+              console.log('SKIP (not found):', file);
+              continue;
+            }
+
             let content = fs.readFileSync(file, 'utf8');
-            if (content.includes('mobile_display.js')) continue;
+            if (content.includes('mobile_display.js')) {
+              console.log('SKIP (already injected):', file);
+              continue;
+            }
 
             const eol = content.includes('\r\n') ? '\r\n' : '\n';
             const viewportRegex = /(<meta\s[^>]*name=["']viewport["'][^>]*>)/i;
 
             if (viewportRegex.test(content)) {
               content = content.replace(viewportRegex, `$1${eol}    ${tag}`);
+              console.log(`${dryRun ? 'WOULD UPDATE' : 'UPDATED'} (after viewport):`, file);
             } else if (/<\/head>/i.test(content)) {
               content = content.replace(/<\/head>/i, `    ${tag}${eol}</head>`);
+              console.log(`${dryRun ? 'WOULD UPDATE' : 'UPDATED'} (before </head>):`, file);
             } else {
+              console.log('SKIP (no viewport or </head> found):', file);
               continue;
             }
 
-            fs.writeFileSync(file, content, 'utf8');
-            console.log('Updated:', file);
+            if (!dryRun) {
+              fs.writeFileSync(file, content, 'utf8');
+            }
             updated++;
           }
 
-          console.log(`Total updated: ${updated}`);
+          console.log(`Done. Mode: ${dryRun ? 'DRY RUN' : 'APPLY'} | Files matched: ${updated}`);
           EOF
 
       - name: Commit updated HTML files
+        if: ${{ inputs.dry_run != true }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,6 +89,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "All root HTML files already include mobile_display.js."
           else
-            git commit -m "chore: inject mobile_display.js into root HTML files [skip ci]"
+            git commit -m "chore: inject mobile_display.js into all root HTML files [skip ci]"
             git push
           fi
