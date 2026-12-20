@@ -1,0 +1,65 @@
+name: Inject mobile_display.js
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '*.html'
+
+permissions:
+  contents: write
+
+jobs:
+  inject:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Inject mobile_display.js into root HTML files
+        run: |
+          node << 'EOF'
+          const fs = require('fs');
+          const tag = '<script src="./mobile_display.js"></script>';
+
+          const files = fs.readdirSync('.').filter(
+            (f) => f.endsWith('.html') && fs.statSync(f).isFile()
+          );
+
+          let updated = 0;
+          for (const file of files) {
+            let content = fs.readFileSync(file, 'utf8');
+            if (content.includes('mobile_display.js')) continue;
+
+            const eol = content.includes('\r\n') ? '\r\n' : '\n';
+            const viewportRegex = /(<meta\s[^>]*name=["']viewport["'][^>]*>)/i;
+
+            if (viewportRegex.test(content)) {
+              content = content.replace(viewportRegex, `$1${eol}    ${tag}`);
+            } else if (/<\/head>/i.test(content)) {
+              content = content.replace(/<\/head>/i, `    ${tag}${eol}</head>`);
+            } else {
+              continue;
+            }
+
+            fs.writeFileSync(file, content, 'utf8');
+            console.log('Updated:', file);
+            updated++;
+          }
+
+          console.log(`Total updated: ${updated}`);
+          EOF
+
+      - name: Commit updated HTML files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- *.html
+          if git diff --cached --quiet; then
+            echo "All root HTML files already include mobile_display.js."
+          else
+            git commit -m "chore: inject mobile_display.js into root HTML files [skip ci]"
+            git push
+          fi
