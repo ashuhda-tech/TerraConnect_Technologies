@@ -1130,6 +1130,8 @@ async function fetchDatabaseRoutes() {
     let globalAnimalWeight = 0; 
     let isBioHistoryLoaded = false; 
     let globalCareGuideContext = "No specific species care guide available.";
+    let globalAnimalType = "";
+    let globalAnimalName = "";
     
     function applyUserTheme() {
         const user = JSON.parse(localStorage.getItem('currentUser'));
@@ -1326,7 +1328,8 @@ async function loadData() {
         if (jsonResponse.status === "success") {
             const data = jsonResponse.data;
 
-            document.getElementById('dynName').innerText = data[3] || "---";
+            globalAnimalName = String(data[3] || "---").trim();
+            document.getElementById('dynName').innerText = globalAnimalName;
             document.getElementById('dynSex').innerText = data[4] || "---";
             
             // MODIFIED CODE HERE: Extract Scientific Name and fetch DB immediately
@@ -1376,8 +1379,9 @@ async function loadData() {
             document.getElementById('dynAmbient').innerText = String(data[2] || "Ambient").toUpperCase();
             
             const animalTypeRaw = String(data[22] || "DEFAULT");
+            globalAnimalType = animalTypeRaw.trim().toLowerCase();
             document.getElementById('dynAnimal').innerText = animalTypeRaw.toUpperCase();
-            
+                    
             document.getElementById('dynStatus').innerText = "Validando credenciais do plano..."; 
             const liveUserPlan = await getLiveUserPlan(loggedUser.userID);
             document.getElementById('dynStatus').innerText = "On-time Environmental Monitoring"; 
@@ -3408,7 +3412,7 @@ async function updateVetMap(vetLocationsArray, gpsData = null) {
         let hasEducationalData = false;
 
         // NEW: Grab the current animal type being displayed on the dashboard
-        const currentDashboardAnimal = document.getElementById('dynAnimal').innerText.toLowerCase();
+        const currentDashboardAnimal = (globalAnimalType || document.getElementById('dynAnimal').innerText || '').trim().toLowerCase();
 
         dynamicCommands.forEach((cmd, index) => {
             // Ignora linhas sem comando
@@ -3421,7 +3425,7 @@ async function updateVetMap(vetLocationsArray, gpsData = null) {
             if (cmdAnimal !== currentDashboardAnimal) return;
 
             // Fetch the dynamically loaded animal name from the page
-            const actualName = document.getElementById('dynName').innerText;
+            const actualName = globalAnimalName || document.getElementById('dynName').innerText.trim();
 
             // Replace "Norberto" (case-insensitive) with the actual animal name
             const commandName = cmd.Command ? cmd.Command.replace(/Norberto/gi, actualName) : '';
@@ -3621,8 +3625,8 @@ function applySpeciesGuidance() {
     textBox.innerText = "Sincronizando com o backend AI e coletando histórico do ecossistema...";
 
     try {
-        const animalName = document.getElementById('dynName').innerText;
-        const animalType = document.getElementById('dynAnimal').innerText;
+        const animalName = globalAnimalName || document.getElementById('dynName').innerText;
+        const animalType = globalAnimalType ? globalAnimalType.toUpperCase() : document.getElementById('dynAnimal').innerText;
         const scientificName = document.getElementById('dynScientific').innerText; 
         const sex = document.getElementById('dynSex').innerText;
         const currentLocation = document.getElementById('dynLoc').innerText; 
@@ -4008,7 +4012,7 @@ function applySpeciesGuidance() {
         initAudio();
         window.speechSynthesis.cancel();
 
-        const actualName = document.getElementById('dynName').innerText;
+        const actualName = globalAnimalName || document.getElementById('dynName').innerText.trim();
         const commandName = cmdData.Command ? cmdData.Command.replace(/Norberto/gi, actualName) : 'CMD';
 
         const useVoice = cmdData.VoiceCommand === 'T';
