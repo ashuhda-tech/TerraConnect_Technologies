@@ -7,7 +7,7 @@
     const CONFIG = {
         enabled: true,                  // true = force desktop layout fitted to each phone
         desktopWidth: 1280,             // Base desktop canvas width at zoomPercent: 100
-        zoomPercent: 110,               // Scales elements proportionally while keeping exact phone fit
+        zoomPercent: 130,               // Scales elements proportionally while keeping exact phone fit
                                         // 100 = 1280px fit | 110 = 10% larger elements | 85 = 15% smaller
         minLayoutWidth: 1201,           // Prevents crossing desktop breakpoints:
                                         // 1201 = keeps ALL pages in desktop mode (incl. solutions.html)
