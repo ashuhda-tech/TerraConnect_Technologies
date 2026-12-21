@@ -5,14 +5,19 @@
     // automatically on your next GitHub commit.
     // =========================================================
     const CONFIG = {
-        enabled: true,           // true = force desktop layout on phones
-        desktopWidth: 1280,      // 1280 keeps desktop layout on all pages (index, solutions, ambient_view)
-                                 // Use 980 if you want a narrower canvas closer to Chrome's default
-        zoomPercent: 130,        // 110 = 110% zoom relative to fit-to-screen desktop view
-        minScale: 0.2,
+        enabled: true,                  // true = force desktop layout fitted to each phone
+        desktopWidth: 1280,             // Base desktop canvas width at zoomPercent: 100
+        zoomPercent: 110,               // Scales elements proportionally while keeping exact phone fit
+                                        // 100 = 1280px fit | 110 = 10% larger elements | 85 = 15% smaller
+        minLayoutWidth: 1201,           // Prevents crossing desktop breakpoints:
+                                        // 1201 = keeps ALL pages in desktop mode (incl. solutions.html)
+                                        // 1025 = keeps index.html & ambient_view.html in desktop mode
+                                        //  901 = keeps ambient_view.html in desktop mode (pure proportional scale)
+        scaleRemBeyondMinWidth: true,   // Scales root rem font-size for any zoom above the minLayoutWidth cap
+        minScale: 0.15,
         maxScale: 3.0,
-        userScalable: 'yes',     // keeps pinch-to-zoom enabled
-        phoneMaxShortSide: 650   // CSS px threshold so desktop PCs/laptops stay untouched
+        userScalable: 'yes',            // Keeps pinch-to-zoom available
+        phoneMaxShortSide: 650          // CSS px threshold so desktops/laptops stay untouched
     };
 
     if (!CONFIG.enabled) return;
@@ -27,21 +32,76 @@
         return isMobileUA || (isTouch && shortSide > 0 && shortSide <= CONFIG.phoneMaxShortSide);
     }
 
-    function hideCustomCursorOnTouch() {
-        // Because desktopWidth > 768px disables the mobile @media cursor rule,
-        // hide the custom gold cursor on touch screens so it doesn't freeze on tap.
-        if (document.getElementById('harpia-mobile-cursor-fix')) return;
-        const style = document.createElement('style');
-        style.id = 'harpia-mobile-cursor-fix';
+    function getPhoneWidth() {
+        let isLandscape = false;
+        if (window.screen.orientation && typeof window.screen.orientation.type === 'string') {
+            isLandscape = window.screen.orientation.type.startsWith('landscape');
+        } else if (window.matchMedia) {
+            isLandscape = window.matchMedia('(orientation: landscape)').matches;
+        } else {
+            isLandscape = window.innerWidth > window.innerHeight;
+        }
+
+        const w = window.screen.width || 390;
+        const h = window.screen.height || 844;
+        const shortSide = Math.min(w, h);
+        const longSide = Math.max(w, h);
+
+        return isLandscape ? longSide : shortSide;
+    }
+
+    function applyMobileStyles(extraFontScale) {
+        let style = document.getElementById('harpia-mobile-display-fix');
+        if (!style) {
+            style = document.createElement('style');
+            style.id = 'harpia-mobile-display-fix';
+            document.head.appendChild(style);
+        }
+
+        // Prevent Android Chrome / iOS Safari font-boosting from unevenly enlarging text
+        const rootFontRule =
+            CONFIG.scaleRemBeyondMinWidth && Math.abs(extraFontScale - 1) > 0.005
+                ? `html { font-size: ${(16 * extraFontScale).toFixed(2)}px !important; }`
+                : '';
+
         style.textContent = `
+            html {
+                -webkit-text-size-adjust: 100%;
+                text-size-adjust: 100%;
+            }
+            ${rootFontRule}
             .cursor-dot, .cursor-outline { display: none !important; }
             * { cursor: auto !important; }
         `;
-        document.head.appendChild(style);
     }
+
+    let lastAppliedSignature = '';
 
     function applyDesktopViewport() {
         if (!isMobileDevice()) return;
+
+        const phoneWidth = getPhoneWidth();
+        const scaleFactor = Math.max(0.25, CONFIG.zoomPercent / 100);
+
+        // Shrink layout width to enlarge elements while staying fitted to the phone screen
+        const rawLayoutWidth = Math.round(CONFIG.desktopWidth / scaleFactor);
+        const layoutWidth = Math.max(CONFIG.minLayoutWidth, rawLayoutWidth);
+
+        // Floor to 4 decimals so layoutWidth * fitScale never exceeds phoneWidth
+        const rawFitScale = phoneWidth / layoutWidth;
+        const fitScale = Math.min(
+            CONFIG.maxScale,
+            Math.max(0.1, Math.floor(rawFitScale * 10000) / 10000)
+        );
+        const safeMinScale = Math.min(CONFIG.minScale, fitScale);
+
+        // If minLayoutWidth capped the width reduction, apply the remaining zoom to rem scale
+        const widthScale = CONFIG.desktopWidth / layoutWidth;
+        const extraFontScale = scaleFactor / widthScale;
+
+        const signature = `${phoneWidth}|${layoutWidth}|${fitScale}|${extraFontScale.toFixed(3)}`;
+        if (signature === lastAppliedSignature) return;
+        lastAppliedSignature = signature;
 
         let meta = document.querySelector('meta[name="viewport"]');
         if (!meta) {
@@ -50,36 +110,35 @@
             document.head.appendChild(meta);
         }
 
-        const isLandscape = window.matchMedia && window.matchMedia('(orientation: landscape)').matches;
-        const screenIsPortrait = window.screen.height >= window.screen.width;
-        let physicalWidth = window.screen.width || 390;
-
-        // Handle mobile browsers that don't swap screen.width/height on rotation
-        if (isLandscape && screenIsPortrait) {
-            physicalWidth = window.screen.height;
-        } else if (!isLandscape && !screenIsPortrait) {
-            physicalWidth = window.screen.height;
-        }
-
-        const fitScale = physicalWidth / CONFIG.desktopWidth;
-        const targetScale = Math.min(
-            CONFIG.maxScale,
-            Math.max(CONFIG.minScale, fitScale * (CONFIG.zoomPercent / 100))
-        );
-
         meta.setAttribute(
             'content',
-            `width=${CONFIG.desktopWidth}, initial-scale=${targetScale.toFixed(3)}, minimum-scale=${CONFIG.minScale}, maximum-scale=${CONFIG.maxScale}, user-scalable=${CONFIG.userScalable}`
+            `width=${layoutWidth}, initial-scale=${fitScale}, minimum-scale=${safeMinScale}, maximum-scale=${CONFIG.maxScale}, user-scalable=${CONFIG.userScalable}`
         );
 
-        hideCustomCursorOnTouch();
+        applyMobileStyles(extraFontScale);
+
+        // Handy readout for checking active values in mobile DevTools
+        window.HARPIA_MOBILE_DISPLAY = {
+            phoneWidth,
+            layoutWidth,
+            initialScale: fitScale,
+            widthScale: +widthScale.toFixed(3),
+            extraFontScale: +extraFontScale.toFixed(3)
+        };
     }
 
     // Run synchronously in <head> before first paint
     applyDesktopViewport();
 
-    // Recalculate cleanly if the phone is rotated
-    window.addEventListener('orientationchange', () => {
-        setTimeout(applyDesktopViewport, 120);
-    });
+    // Recalculate when the phone rotates (avoids firing on URL-bar scroll resize)
+    let rotateTimer = null;
+    const handleOrientation = () => {
+        clearTimeout(rotateTimer);
+        rotateTimer = setTimeout(applyDesktopViewport, 150);
+    };
+
+    window.addEventListener('orientationchange', handleOrientation);
+    if (window.screen.orientation && typeof window.screen.orientation.addEventListener === 'function') {
+        window.screen.orientation.addEventListener('change', handleOrientation);
+    }
 })();
