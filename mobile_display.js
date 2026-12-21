@@ -8,7 +8,7 @@
         enabled: true,           // true = force desktop layout on phones
         desktopWidth: 1280,      // 1280 keeps desktop layout on all pages (index, solutions, ambient_view)
                                  // Use 980 if you want a narrower canvas closer to Chrome's default
-        zoomPercent: 110,        // 110 = 110% zoom relative to fit-to-screen desktop view
+        zoomPercent: 130,        // 110 = 110% zoom relative to fit-to-screen desktop view
         minScale: 0.2,
         maxScale: 3.0,
         userScalable: 'yes',     // keeps pinch-to-zoom enabled
