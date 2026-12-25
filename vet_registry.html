@@ -70,6 +70,24 @@
         /* Custom styling for the new location button */
         .btn-icon { width: auto; margin-top: 0; padding: 12px 20px; background-color: transparent; border: 1px solid var(--accent); color: var(--accent); font-size: 1.1rem; }
         .btn-icon:hover:not(:disabled) { background-color: var(--accent); color: var(--bg-dark); }
+
+        /* --- PDF AUTO-FILL DROPZONE --- */
+        .pdf-assistant { background: rgba(0, 0, 0, 0.25); border: 1px dashed var(--accent); border-radius: 10px; padding: 18px; margin-bottom: 25px; text-align: center; transition: 0.25s; }
+        .pdf-assistant.drag-over { background: rgba(209, 179, 139, 0.12); border-style: solid; }
+        .pdf-assistant-title { font-size: 0.72rem; color: var(--accent); letter-spacing: 1.5px; margin-bottom: 6px; }
+        .pdf-assistant-sub { font-size: 0.72rem; color: var(--text-light); opacity: 0.75; margin-bottom: 12px; }
+        .pdf-file-name { font-size: 0.75rem; color: var(--accent); margin-bottom: 10px; word-break: break-all; min-height: 1em; }
+        .pdf-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .btn-pdf { background: transparent; border: 1px solid var(--accent); color: var(--accent); padding: 10px 16px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: 0.25s; display: inline-flex; align-items: center; gap: 7px; }
+        .btn-pdf:hover:not(:disabled) { background: var(--accent); color: var(--bg-dark); }
+        .btn-pdf:disabled { opacity: 0.45; cursor: not-allowed; }
+        .pdf-autosave { display: inline-flex; align-items: center; justify-content: center; gap: 8px; margin-top: 12px; font-size: 0.72rem; color: var(--text-light); opacity: 0.85; cursor: pointer; }
+        .pdf-autosave input[type="checkbox"] { width: auto; margin: 0; accent-color: var(--accent); cursor: pointer; }
+        .pdf-status { font-size: 0.73rem; margin-top: 10px; min-height: 1em; color: var(--text-light); line-height: 1.4; }
+        .pdf-status.ok { color: #a3b18a; }
+        .pdf-status.warn { color: #feca57; }
+        .pdf-status.err { color: #ff5f5f; }
+        .field-autofilled { border-color: #a3b18a !important; box-shadow: 0 0 0 1px rgba(163, 177, 138, 0.35); }
         
         /* ----- OBLITERAR TOTALMENTE A UI DO GOOGLE TRANSLATE ----- */
         .goog-te-banner-frame, 
@@ -100,6 +118,27 @@
         <div class="info-box">
             <span style="font-size: 0.6rem;">LINKED ANIMAL ID:</span>
             <strong id="displayPageId" style="font-size: 0.6rem;">Verifying Secure Link...</strong>
+        </div>
+
+        <!-- PDF AUTO-FILL ASSISTANT -->
+        <div class="pdf-assistant" id="pdfDropzone">
+            <div class="pdf-assistant-title a70-font"><i class="fas fa-file-pdf"></i> SMART PDF AUTO-FILL</div>
+            <div class="pdf-assistant-sub">Drop a veterinary report or invoice PDF (max 8 MB) to upload to Drive and auto-fill the fields below.</div>
+            <div class="pdf-file-name" id="pdfFileName">No PDF selected</div>
+            <input type="file" id="vetPdfInput" accept="application/pdf" style="display:none;" disabled>
+            <div class="pdf-actions">
+                <button type="button" id="btnPickPdf" class="btn-pdf" onclick="document.getElementById('vetPdfInput').click()" disabled>
+                    <i class="fas fa-folder-open"></i> CHOOSE PDF
+                </button>
+                <button type="button" id="btnParsePdf" class="btn-pdf" onclick="extractAndUploadVetPdf()" disabled>
+                    <i class="fas fa-wand-magic-sparkles"></i> UPLOAD &amp; AUTO-FILL
+                </button>
+            </div>
+            <label class="pdf-autosave">
+                <input type="checkbox" id="autoSaveAfterExtract" disabled>
+                Auto-save record to database if Date &amp; Exam Type are found
+            </label>
+            <div class="pdf-status" id="pdfParseStatus"></div>
         </div>
 
         <div class="grid-2">
@@ -327,6 +366,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         let VETDATA_SCRIPT_URL = "";
         let PAGEID_SCRIPT_URL = "";
         let targetPageID = null;
+        let AI_SCRIPT_URL = "";
+        let selectedVetPdfFile = null;
 
 
         // 1. Verificação de Segurança (Requer Token de Sessão)
@@ -404,6 +445,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     
                     PAGEID_SCRIPT_URL = safeParseUrl(result.data["TerraConnect_PageID"]);
                     VETDATA_SCRIPT_URL = safeParseUrl(result.data["TerraConnect_VetData"]);
+                    AI_SCRIPT_URL = safeParseUrl(result.data["TerraConnect_AI_And_Feedback"]);
                     
                     console.log("8. Extracted URLs:", { PAGEID_SCRIPT_URL, VETDATA_SCRIPT_URL });
                     console.log("✅ Master Directory Routing Successful!");
@@ -521,6 +563,220 @@ document.addEventListener('DOMContentLoaded', async () => {
                 },
                 { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
             );
+        }
+
+    const MAX_VET_PDF_MB = 8;
+
+        function setPdfStatus(message, tone = '') {
+            const el = document.getElementById('pdfParseStatus');
+            if (!el) return;
+            el.className = `pdf-status ${tone}`.trim();
+            el.textContent = message;
+        }
+
+        function setSelectedPdf(file) {
+            if (!file) return;
+            if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                setPdfStatus('Please select a valid .pdf file.', 'err');
+                return;
+            }
+            if (file.size > MAX_VET_PDF_MB * 1024 * 1024) {
+                setPdfStatus(`PDF exceeds ${MAX_VET_PDF_MB} MB limit (${(file.size / 1048576).toFixed(1)} MB).`, 'err');
+                return;
+            }
+            selectedVetPdfFile = file;
+            document.getElementById('pdfFileName').textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+            setPdfStatus('Ready. Click "UPLOAD & AUTO-FILL" to save the PDF and populate fields.', '');
+        }
+
+        function initPdfDropzone() {
+            const input = document.getElementById('vetPdfInput');
+            const zone = document.getElementById('pdfDropzone');
+            if (!input || !zone) return;
+
+            input.addEventListener('change', (e) => {
+                if (e.target.files && e.target.files[0]) setSelectedPdf(e.target.files[0]);
+            });
+
+            ['dragenter', 'dragover'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.add('drag-over');
+                });
+            });
+
+            ['dragleave', 'drop'].forEach(evt => {
+                zone.addEventListener(evt, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    zone.classList.remove('drag-over');
+                });
+            });
+
+            zone.addEventListener('drop', (e) => {
+                if (input.disabled) return;
+                const file = e.dataTransfer?.files?.[0];
+                if (file) setSelectedPdf(file);
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initPdfDropzone);
+
+        function fileToBase64Raw(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const result = String(reader.result || '');
+                    const parts = result.split(',');
+                    resolve(parts.length > 1 ? parts[1] : result);
+                };
+                reader.onerror = () => reject(reader.error);
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function geocodeClinicAddress(address) {
+            if (!address) return '';
+            try {
+                const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(address)}`);
+                if (!res.ok) return '';
+                const results = await res.json();
+                if (Array.isArray(results) && results.length > 0) {
+                    return `${parseFloat(results[0].lat).toFixed(6)}, ${parseFloat(results[0].lon).toFixed(6)}`;
+                }
+            } catch (err) {
+                console.warn('Clinic address geocoding skipped:', err);
+            }
+            return '';
+        }
+
+        function setFieldValue(id, value) {
+            const el = document.getElementById(id);
+            if (!el || value === undefined || value === null) return false;
+            const clean = String(value).trim();
+            if (!clean) return false;
+            el.value = clean;
+            el.classList.add('field-autofilled');
+            return true;
+        }
+
+        function normalizeCost(raw) {
+            if (!raw) return '';
+            let s = String(raw).replace(/[^0-9.,-]/g, '').trim();
+            // Handle "1.250,50" (BR/EU) vs "1,250.50" (US)
+            if (s.includes(',') && s.includes('.')) {
+                s = s.lastIndexOf(',') > s.lastIndexOf('.')
+                    ? s.replace(/\./g, '').replace(',', '.')
+                    : s.replace(/,/g, '');
+            } else if (s.includes(',')) {
+                s = s.replace(',', '.');
+            }
+            const num = parseFloat(s);
+            return isNaN(num) ? '' : num.toFixed(2);
+        }
+
+        async function extractAndUploadVetPdf() {
+            if (!selectedVetPdfFile) {
+                document.getElementById('vetPdfInput').click();
+                return;
+            }
+            if (!AI_SCRIPT_URL) {
+                setPdfStatus('AI route missing. Add vet_registry.html to TerraConnect_AI_And_Feedback in TerraConnect_Databases.', 'err');
+                return;
+            }
+
+            const btn = document.getElementById('btnParsePdf');
+            const origHtml = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> PROCESSING PDF...';
+            btn.disabled = true;
+            setPdfStatus('Uploading PDF to Drive & extracting fields with AI...', '');
+
+            try {
+                const pdfBase64 = await fileToBase64Raw(selectedVetPdfFile);
+
+                const res = await fetch(AI_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: 'extract_vet_pdf',
+                        pageID: targetPageID,
+                        fileName: selectedVetPdfFile.name,
+                        pdfBase64: pdfBase64,
+                        userID: window.currentUser.userID,
+                        authToken: sessionStorage.getItem('authToken'),
+                        csrfToken: sessionStorage.getItem('authToken'),
+                        appSource: window.location.origin
+                    })
+                });
+
+                const json = await res.json();
+
+                if (json.fileLink) {
+                    setFieldValue('vetFileLink', json.fileLink);
+                }
+
+                if (json.status === 'error') {
+                    setPdfStatus(`Error: ${json.message || 'Could not process PDF.'}`, 'err');
+                    return;
+                }
+
+                const ext = json.extracted || {};
+                let filledCount = json.fileLink ? 1 : 0;
+
+                if (/^\d{4}-\d{2}-\d{2}$/.test(String(ext.vetDate || '').trim())) {
+                    if (setFieldValue('vetDate', ext.vetDate)) filledCount++;
+                }
+                if (/^\d{2}:\d{2}$/.test(String(ext.time || '').trim())) {
+                    if (setFieldValue('vetTime', ext.time)) filledCount++;
+                }
+                if (setFieldValue('vetExamType', ext.examType)) filledCount++;
+                const parsedCost = normalizeCost(ext.examCost);
+                if (parsedCost && setFieldValue('vetExamCost', parsedCost)) filledCount++;
+                if (setFieldValue('vetCostCurrency', String(ext.costCurrency || '').toUpperCase().slice(0, 3))) filledCount++;
+                if (setFieldValue('vetDoctorName', ext.doctorName)) filledCount++;
+                if (setFieldValue('vetName', ext.vetName)) filledCount++;
+                if (setFieldValue('vetPhoneNumber', ext.vetPhoneNumber)) filledCount++;
+                if (setFieldValue('vetResults', ext.results)) filledCount++;
+                if (setFieldValue('vetObservation', ext.observation)) filledCount++;
+                if (/^https?:\/\//i.test(String(ext.vetWebPage || '').trim())) {
+                    if (setFieldValue('vetWebPage', ext.vetWebPage)) filledCount++;
+                }
+                if (setFieldValue('vetAdress', ext.vetAdress)) filledCount++;
+
+                // Populate GPS coordinates directly or geocode the extracted clinic address
+                if (setFieldValue('vetPlusCode', ext.vetPlusCode)) {
+                    filledCount++;
+                } else if (ext.vetAdress) {
+                    setPdfStatus('PDF extracted. Looking up clinic coordinates...', '');
+                    const coords = await geocodeClinicAddress(ext.vetAdress);
+                    if (coords && setFieldValue('vetPlusCode', coords)) filledCount++;
+                }
+
+                if (json.status === 'partial') {
+                    setPdfStatus(json.message || 'PDF uploaded to Drive, please fill remaining fields manually.', 'warn');
+                    return;
+                }
+
+                const hasRequired = document.getElementById('vetDate').value && document.getElementById('vetExamType').value;
+                const autoSave = document.getElementById('autoSaveAfterExtract').checked;
+
+                if (autoSave && hasRequired) {
+                    setPdfStatus(`Filled ${filledCount} fields. Auto-saving record to TerraConnect_VetData...`, 'ok');
+                    await processVetRegistration();
+                } else {
+                    setPdfStatus(
+                        `PDF uploaded & ${filledCount} fields highlighted in green. Review them and click "SAVE VET RECORD".`,
+                        hasRequired ? 'ok' : 'warn'
+                    );
+                }
+            } catch (err) {
+                console.error('PDF extraction error:', err);
+                setPdfStatus('Connection error while uploading or parsing the PDF.', 'err');
+            } finally {
+                btn.innerHTML = origHtml;
+                btn.disabled = false;
+            }
         }
 
         async function processVetRegistration() {
